@@ -14,3 +14,11 @@ root.render(
     <App />
   </React.StrictMode>,
 );
+
+if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Fail gracefully when Service Worker is unavailable
+    });
+  });
+}

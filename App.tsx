@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import {
   HomeLocation,
@@ -27,10 +27,36 @@ import {
 } from './services/marketService';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { WorkspaceShell } from './components/WorkspaceShell';
-import { LiveMarketView } from './components/LiveMarketView';
-import { MspDirectoryView } from './components/MspDirectoryView';
-import { WatchlistView } from './components/WatchlistView';
-import { HistoryView } from './components/HistoryView';
+
+const LiveMarketView = lazy(() =>
+  import('./components/LiveMarketView').then((m) => ({ default: m.LiveMarketView })),
+);
+const MspDirectoryView = lazy(() =>
+  import('./components/MspDirectoryView').then((m) => ({ default: m.MspDirectoryView })),
+);
+const WatchlistView = lazy(() =>
+  import('./components/WatchlistView').then((m) => ({ default: m.WatchlistView })),
+);
+const HistoryView = lazy(() =>
+  import('./components/HistoryView').then((m) => ({ default: m.HistoryView })),
+);
+
+const WorkspaceViewFallback: React.FC = () => (
+  <div className="space-y-4 animate-pulse" aria-busy="true" aria-label="Loading view">
+    <div className="space-y-2">
+      <div className="h-6 w-56 bg-slate-200 rounded" />
+      <div className="h-4 w-80 max-w-full bg-slate-100 rounded" />
+    </div>
+    <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">
+      <div className="h-10 w-full bg-slate-100 rounded" />
+      <div className="grid grid-cols-2 gap-3">
+        <div className="h-10 bg-slate-100 rounded" />
+        <div className="h-10 bg-slate-100 rounded" />
+      </div>
+      <div className="h-11 w-44 bg-slate-200 rounded" />
+    </div>
+  </div>
+);
 
 const App: React.FC = () => {
   const [showWelcome, setShowWelcome] = useState<boolean>(true);
@@ -87,7 +113,10 @@ const App: React.FC = () => {
     }
   };
 
-  const runLiveSearch = async (queryData: MarketPriceFormData) => {
+  const runLiveSearch = async (
+    queryData: MarketPriceFormData,
+    options?: { forceRefresh?: boolean },
+  ) => {
     if (!queryData.state || !queryData.cropName.trim()) {
       setError('Please select an Indian State and enter a Crop Name.');
       return;
@@ -108,7 +137,7 @@ const App: React.FC = () => {
     setInterStateError(null);
 
     try {
-      const data = await fetchIndianMandiPrice(queryData);
+      const data = await fetchIndianMandiPrice(queryData, options);
       setResult(data);
 
       // Persist in local search history
@@ -250,7 +279,7 @@ const App: React.FC = () => {
     setFormData(query);
     setRefreshingWatchlistId(item.id);
     setActiveTab('LIVE_MARKET');
-    await runLiveSearch(query);
+    await runLiveSearch(query, { forceRefresh: true });
     setRefreshingWatchlistId(null);
   };
 
@@ -287,7 +316,7 @@ const App: React.FC = () => {
   const handleRefreshHistoryEntry = (entry: SearchHistoryEntry) => {
     setFormData(entry.query);
     setActiveTab('LIVE_MARKET');
-    void runLiveSearch(entry.query);
+    void runLiveSearch(entry.query, { forceRefresh: true });
   };
 
   const handleClearHistory = () => {
@@ -339,57 +368,60 @@ const App: React.FC = () => {
       historyCount={history.length}
       headerAction={headerAction}
     >
-      {activeTab === 'LIVE_MARKET' && (
-        <LiveMarketView
-          formData={formData}
-          onFormChange={setFormData}
-          homeLocation={homeLocation}
-          onSaveHomeLocation={handleSaveHomeLocation}
-          loading={loading}
-          error={error}
-          onDismissError={() => setError(null)}
-          result={result}
-          onSearch={() => void runLiveSearch(formData)}
-          onResetResult={handleResetResult}
-          isSavedInWatchlist={isSavedInWatchlist}
-          onToggleWatchlist={handleToggleWatchlist}
-          interStateLoading={interStateLoading}
-          interStateError={interStateError}
-          interStateResult={interStateResult}
-          onCheckInterState={() => void handleCheckInterState()}
-        />
-      )}
+      <Suspense fallback={<WorkspaceViewFallback />}>
+        {activeTab === 'LIVE_MARKET' && (
+          <LiveMarketView
+            formData={formData}
+            onFormChange={setFormData}
+            homeLocation={homeLocation}
+            onSaveHomeLocation={handleSaveHomeLocation}
+            loading={loading}
+            error={error}
+            onDismissError={() => setError(null)}
+            result={result}
+            onSearch={() => void runLiveSearch(formData)}
+            onRefresh={() => void runLiveSearch(formData, { forceRefresh: true })}
+            onResetResult={handleResetResult}
+            isSavedInWatchlist={isSavedInWatchlist}
+            onToggleWatchlist={handleToggleWatchlist}
+            interStateLoading={interStateLoading}
+            interStateError={interStateError}
+            interStateResult={interStateResult}
+            onCheckInterState={() => void handleCheckInterState()}
+          />
+        )}
 
-      {activeTab === 'MSP_DIRECTORY' && (
-        <MspDirectoryView onCheckMandiForCrop={handleCheckMandiFromMsp} />
-      )}
+        {activeTab === 'MSP_DIRECTORY' && (
+          <MspDirectoryView onCheckMandiForCrop={handleCheckMandiFromMsp} />
+        )}
 
-      {activeTab === 'WATCHLIST' && (
-        <WatchlistView
-          items={watchlist}
-          refreshingId={refreshingWatchlistId}
-          onRefreshItem={(item) => void handleRefreshWatchlistItem(item)}
-          onUpdateTargetPrice={handleUpdateWatchlistTarget}
-          onRemoveItem={handleRemoveWatchlistItem}
-          onGoToLiveMarket={() => {
-            handleResetResult();
-            setActiveTab('LIVE_MARKET');
-          }}
-        />
-      )}
+        {activeTab === 'WATCHLIST' && (
+          <WatchlistView
+            items={watchlist}
+            refreshingId={refreshingWatchlistId}
+            onRefreshItem={(item) => void handleRefreshWatchlistItem(item)}
+            onUpdateTargetPrice={handleUpdateWatchlistTarget}
+            onRemoveItem={handleRemoveWatchlistItem}
+            onGoToLiveMarket={() => {
+              handleResetResult();
+              setActiveTab('LIVE_MARKET');
+            }}
+          />
+        )}
 
-      {activeTab === 'HISTORY' && (
-        <HistoryView
-          entries={history}
-          onViewSnapshot={handleViewHistorySnapshot}
-          onRefreshEntry={handleRefreshHistoryEntry}
-          onClearHistory={handleClearHistory}
-          onGoToLiveMarket={() => {
-            handleResetResult();
-            setActiveTab('LIVE_MARKET');
-          }}
-        />
-      )}
+        {activeTab === 'HISTORY' && (
+          <HistoryView
+            entries={history}
+            onViewSnapshot={handleViewHistorySnapshot}
+            onRefreshEntry={handleRefreshHistoryEntry}
+            onClearHistory={handleClearHistory}
+            onGoToLiveMarket={() => {
+              handleResetResult();
+              setActiveTab('LIVE_MARKET');
+            }}
+          />
+        )}
+      </Suspense>
     </WorkspaceShell>
   );
 };

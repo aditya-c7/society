@@ -15,6 +15,9 @@ export const CropLogo: React.FC<CropLogoProps> = ({ className = 'w-9 h-9' }) => 
         <img
           src="/brand-icon.jpg"
           alt="Local Farmer Market Information System"
+          width={36}
+          height={36}
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className="w-full h-full object-cover scale-[1.08]"

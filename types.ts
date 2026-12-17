@@ -52,6 +52,7 @@ export interface MarketPriceResponse {
     location: string;
     unit?: IndianWeightUnit;
     fetchedAt?: string;
+    cachedAt?: string;
   };
   availability?: {
     status: AvailabilityStatus;

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
   ArrowDownRight,
   ArrowRight,
@@ -27,8 +27,20 @@ import {
   MarketPriceResponse,
 } from '../types';
 import { LocationSelector } from './LocationSelector';
-import { PriceTrendChart } from './PriceTrendChart';
-import { NetProfitCalculator } from './NetProfitCalculator';
+
+const PriceTrendChart = lazy(() =>
+  import('./PriceTrendChart').then((m) => ({ default: m.PriceTrendChart })),
+);
+const NetProfitCalculator = lazy(() =>
+  import('./NetProfitCalculator').then((m) => ({ default: m.NetProfitCalculator })),
+);
+
+const LazyCardSkeleton: React.FC<{ heightClass?: string }> = ({ heightClass = 'h-48' }) => (
+  <div className={`bg-white border border-slate-200 rounded-lg p-4 sm:p-6 ${heightClass} animate-pulse`}>
+    <div className="h-4 w-44 bg-slate-200 rounded mb-4" />
+    <div className="h-24 w-full bg-slate-100 rounded" />
+  </div>
+);
 
 interface LiveMarketViewProps {
   formData: MarketPriceFormData;
@@ -40,6 +52,7 @@ interface LiveMarketViewProps {
   onDismissError: () => void;
   result: MarketPriceResponse | null;
   onSearch: () => void;
+  onRefresh: () => void;
   onResetResult: () => void;
   isSavedInWatchlist: boolean;
   onToggleWatchlist: () => void;
@@ -59,6 +72,7 @@ export const LiveMarketView: React.FC<LiveMarketViewProps> = ({
   onDismissError,
   result,
   onSearch,
+  onRefresh,
   onResetResult,
   isSavedInWatchlist,
   onToggleWatchlist,
@@ -531,7 +545,7 @@ export const LiveMarketView: React.FC<LiveMarketViewProps> = ({
               <span aria-hidden="true">·</span>
               <span>Per {resultUnit}</span>
               <span aria-hidden="true">·</span>
-              <span>Updated {fetchedLabel}</span>
+              <span>Updated {fetchedLabel}{result.summary.cachedAt ? ' (Cached)' : ''}</span>
               {result.dataQuality?.sources && result.dataQuality.sources.length > 0 && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -573,7 +587,7 @@ export const LiveMarketView: React.FC<LiveMarketViewProps> = ({
               type="button"
               onClick={() => {
                 setCalcRateOverride(null);
-                onSearch();
+                onRefresh();
               }}
               className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2.5 sm:py-2 min-h-[40px] text-xs font-semibold rounded-md border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:text-slate-900 transition-colors whitespace-nowrap cursor-pointer"
             >
@@ -658,19 +672,21 @@ export const LiveMarketView: React.FC<LiveMarketViewProps> = ({
 
       {/* Price Trend Chart with MSP Reference Line */}
       {result.priceTrend && (
-        <PriceTrendChart
-          trends={result.priceTrend}
-          unit={resultUnit}
-          mspPerUnit={mspPerActiveUnit}
-          mspLabel={
-            matchedMsp && mspPerActiveUnit
-              ? `Official MSP ${formatINR(Math.round(mspPerActiveUnit))}/${resultUnit}`
-              : undefined
-          }
-          trendUnavailableReason={result.dataQuality?.trendUnavailableReason}
-          sources={result.dataQuality?.sources}
-          groundedWithWebSearch={result.dataQuality?.groundedWithWebSearch}
-        />
+        <Suspense fallback={<LazyCardSkeleton heightClass="h-56 sm:h-64" />}>
+          <PriceTrendChart
+            trends={result.priceTrend}
+            unit={resultUnit}
+            mspPerUnit={mspPerActiveUnit}
+            mspLabel={
+              matchedMsp && mspPerActiveUnit
+                ? `Official MSP ${formatINR(Math.round(mspPerActiveUnit))}/${resultUnit}`
+                : undefined
+            }
+            trendUnavailableReason={result.dataQuality?.trendUnavailableReason}
+            sources={result.dataQuality?.sources}
+            groundedWithWebSearch={result.dataQuality?.groundedWithWebSearch}
+          />
+        </Suspense>
       )}
 
       {/* Nearby APMC Market Comparison */}
@@ -808,16 +824,18 @@ export const LiveMarketView: React.FC<LiveMarketViewProps> = ({
       </section>
 
       {/* Interactive Net Profit Calculator */}
-      <NetProfitCalculator
-        cropName={result.summary.crop}
-        unit={resultUnit}
-        initialQuantity={Number(formData.quantity) || 10}
-        initialRate={calcRateOverride?.rate ?? averageNumeric}
-        initialTransport={initialTransportNumeric}
-        initialFeePercent={result.netProfit?.estimatedFeePercent ?? 3}
-        selectedMandiLabel={calcRateOverride?.mandiName}
-        summaryNote={result.netProfit?.message}
-      />
+      <Suspense fallback={<LazyCardSkeleton heightClass="h-52" />}>
+        <NetProfitCalculator
+          cropName={result.summary.crop}
+          unit={resultUnit}
+          initialQuantity={Number(formData.quantity) || 10}
+          initialRate={calcRateOverride?.rate ?? averageNumeric}
+          initialTransport={initialTransportNumeric}
+          initialFeePercent={result.netProfit?.estimatedFeePercent ?? 3}
+          selectedMandiLabel={calcRateOverride?.mandiName}
+          summaryNote={result.netProfit?.message}
+        />
+      </Suspense>
 
       {/* Selling, Seasonal & Storage Guidance */}
       <section className="bg-white border border-slate-200 rounded-lg p-4 sm:p-6">

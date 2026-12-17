@@ -9,6 +9,14 @@
       content="Check live Indian APMC market prices, compare against official 2026-27 Government MSP &amp; Sugarcane FRP, and calculate real take-home profit."
     />
     <meta name="theme-color" content="#15803D" />
+    <link rel="canonical" href="https://cloudserve.tech/" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Mobile Web App / iOS Home Screen Meta -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="APMC Market" />
 
     <!-- Favicons & App Touch Icons -->
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
@@ -17,6 +25,7 @@
 
     <!-- OpenGraph Link Preview -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://cloudserve.tech/" />
     <meta property="og:site_name" content="Local Farmer Market Information System" />
     <meta property="og:locale" content="en_IN" />
     <meta
@@ -27,7 +36,8 @@
       property="og:description"
       content="Check live Indian APMC market prices, compare against official 2026-27 Government MSP &amp; Sugarcane FRP, and calculate real take-home profit."
     />
-    <meta property="og:image" content="/og-banner.jpg" />
+    <meta property="og:image" content="https://cloudserve.tech/og-banner.jpg" />
+    <meta property="og:image:secure_url" content="https://cloudserve.tech/og-banner.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -46,7 +56,7 @@
       name="twitter:description"
       content="Check live Indian APMC market prices, compare against official 2026-27 Government MSP &amp; Sugarcane FRP, and calculate real take-home profit."
     />
-    <meta name="twitter:image" content="/og-banner.jpg" />
+    <meta name="twitter:image" content="https://cloudserve.tech/og-banner.jpg" />
     <meta
       name="twitter:image:alt"
       content="Local Farmer Market Information System — Live agricultural market prices across India, APMC market rates, MSP comparison, and net earnings"
@@ -58,6 +68,7 @@
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "Local Farmer Market Information System",
+        "url": "https://cloudserve.tech/",
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "All",
         "inLanguage": "en-IN",
@@ -70,15 +81,137 @@
       }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Public+Sans:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Instant First-Paint Shell Styles (zero external requests) -->
+    <style>
+      .lfmis-boot {
+        min-height: 100vh;
+        background: #fafafa;
+        color: #0f172a;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+      }
+      .lfmis-boot-hdr {
+        height: 56px;
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+      }
+      .lfmis-boot-hdr-in {
+        width: 100%;
+        max-width: 1024px;
+        margin: 0 auto;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .lfmis-boot-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0f172a;
+      }
+      .lfmis-boot-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: #f6f3ec;
+        border: 1px solid #e2e8f0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #15803d;
+        font-weight: 700;
+        font-size: 15px;
+      }
+      .lfmis-boot-pill {
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 6px;
+        background: #15803d;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+      }
+      .lfmis-boot-main {
+        flex: 1;
+        width: 100%;
+        max-width: 1024px;
+        margin: 0 auto;
+        padding: 40px 16px;
+        box-sizing: border-box;
+      }
+      .lfmis-boot-kicker {
+        font-size: 12px;
+        color: #64748b;
+        margin: 0 0 12px;
+      }
+      .lfmis-boot-title {
+        font-size: clamp(28px, 4vw, 44px);
+        line-height: 1.15;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin: 0 0 14px;
+        max-width: 640px;
+      }
+      .lfmis-boot-sub {
+        font-size: 15px;
+        line-height: 1.6;
+        color: #475569;
+        margin: 0 0 24px;
+        max-width: 560px;
+      }
+      .lfmis-boot-bar {
+        height: 8px;
+        width: 160px;
+        border-radius: 999px;
+        background: #e2e8f0;
+        overflow: hidden;
+        position: relative;
+      }
+      .lfmis-boot-bar::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: 45%;
+        border-radius: 999px;
+        background: #15803d;
+        animation: lfmis-slide 1.1s ease-in-out infinite;
+      }
+      @keyframes lfmis-slide {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(240%); }
+      }
+    </style>
   </head>
   <body class="bg-[#FAFAFA] text-[#0F172A] antialiased selection:bg-[#15803D]/15 selection:text-[#0F172A]">
-    <div id="root"></div>
+    <div id="root">
+      <div class="lfmis-boot" aria-busy="true" aria-label="Loading Local Farmer Market Information System">
+        <header class="lfmis-boot-hdr">
+          <div class="lfmis-boot-hdr-in">
+            <div class="lfmis-boot-brand">
+              <span class="lfmis-boot-mark" aria-hidden="true">₹</span>
+              <span>Farmer Market Desk</span>
+            </div>
+            <span class="lfmis-boot-pill">Loading...</span>
+          </div>
+        </header>
+        <main class="lfmis-boot-main">
+          <p class="lfmis-boot-kicker">India Agricultural Markets · 28 States &amp; 8 UTs · INR per Quintal</p>
+          <h1 class="lfmis-boot-title">Local Farmer Market Information System</h1>
+          <p class="lfmis-boot-sub">Loading live APMC market rates, 2026-27 Government MSP guide, and net profit tools...</p>
+          <div class="lfmis-boot-bar" role="progressbar" aria-label="Loading application"></div>
+        </main>
+      </div>
+    </div>
     <script type="module" src="/index.tsx"></script>
   </body>
 </html>
