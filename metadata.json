@@ -1,0 +1,8 @@
+{
+  "name": "Farmer's Swag",
+  "description": "AI-based crop disease diagnosis system for Indian farmers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

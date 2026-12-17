@@ -1,0 +1,946 @@
+import React, { useMemo, useState } from 'react';
+import {
+  ArrowDownRight,
+  ArrowRight,
+  ArrowUpRight,
+  Bookmark,
+  BookmarkCheck,
+  Minus,
+  RefreshCw,
+  Search,
+  Truck,
+} from 'lucide-react';
+import {
+  convertToPerQuintal,
+  findMspForCrop,
+  formatINR,
+  INDIAN_CROP_PRESETS,
+  parseINRNumber,
+  resolveIndianCropName,
+  searchIndianCrops,
+} from '../constants';
+import {
+  HomeLocation,
+  IndianWeightUnit,
+  InterStateMarketResponse,
+  MarketPriceFormData,
+  MarketPriceResponse,
+} from '../types';
+import { LocationSelector } from './LocationSelector';
+import { PriceTrendChart } from './PriceTrendChart';
+import { NetProfitCalculator } from './NetProfitCalculator';
+
+interface LiveMarketViewProps {
+  formData: MarketPriceFormData;
+  onFormChange: (updater: (prev: MarketPriceFormData) => MarketPriceFormData) => void;
+  homeLocation: HomeLocation | null;
+  onSaveHomeLocation: (loc: HomeLocation) => void;
+  loading: boolean;
+  error: string | null;
+  onDismissError: () => void;
+  result: MarketPriceResponse | null;
+  onSearch: () => void;
+  onResetResult: () => void;
+  isSavedInWatchlist: boolean;
+  onToggleWatchlist: () => void;
+  interStateLoading: boolean;
+  interStateError: string | null;
+  interStateResult: InterStateMarketResponse | null;
+  onCheckInterState: () => void;
+}
+
+export const LiveMarketView: React.FC<LiveMarketViewProps> = ({
+  formData,
+  onFormChange,
+  homeLocation,
+  onSaveHomeLocation,
+  loading,
+  error,
+  onDismissError,
+  result,
+  onSearch,
+  onResetResult,
+  isSavedInWatchlist,
+  onToggleWatchlist,
+  interStateLoading,
+  interStateError,
+  interStateResult,
+  onCheckInterState,
+}) => {
+  const [selectedPresetCat, setSelectedPresetCat] = useState<string>(
+    INDIAN_CROP_PRESETS[0].category,
+  );
+  const [calcRateOverride, setCalcRateOverride] = useState<{
+    rate: number;
+    mandiName: string;
+  } | null>(null);
+  const [cropSuggestionsOpen, setCropSuggestionsOpen] = useState(false);
+
+  const activeCategoryCrops = useMemo(() => {
+    return (
+      INDIAN_CROP_PRESETS.find((g) => g.category === selectedPresetCat)?.crops || []
+    );
+  }, [selectedPresetCat]);
+
+  const cropSuggestions = useMemo(() => {
+    if (!formData.cropName.trim()) return [];
+    return searchIndianCrops(formData.cropName, 6);
+  }, [formData.cropName]);
+
+  const resolvedCropInfo = useMemo(() => {
+    return resolveIndianCropName(formData.cropName);
+  }, [formData.cropName]);
+
+  const resultUnit: IndianWeightUnit = result?.summary?.unit || formData.unit || 'Quintal';
+
+  const matchedMsp = useMemo(() => {
+    const name = result?.summary?.crop || formData.cropName;
+    return findMspForCrop(name);
+  }, [result?.summary?.crop, formData.cropName]);
+
+  const averageNumeric = useMemo(() => {
+    if (!result) return 0;
+    return (
+      result.livePrice.averageNumeric ??
+      parseINRNumber(result.livePrice.average) ??
+      0
+    );
+  }, [result]);
+
+  const mspComparison = useMemo(() => {
+    if (!matchedMsp || !averageNumeric) return null;
+    const perQuintal = convertToPerQuintal(averageNumeric, resultUnit);
+    const diff = perQuintal - matchedMsp.mspCurrent;
+    const pct = (diff / matchedMsp.mspCurrent) * 100;
+    return {
+      record: matchedMsp,
+      perQuintal,
+      diff,
+      pct,
+      isAbove: diff >= 0,
+    };
+  }, [matchedMsp, averageNumeric, resultUnit]);
+
+  const mspPerActiveUnit = useMemo(() => {
+    if (!matchedMsp) return null;
+    if (resultUnit === 'Kg') return matchedMsp.mspCurrent / 100;
+    if (resultUnit === 'Ton') return matchedMsp.mspCurrent * 10;
+    return matchedMsp.mspCurrent;
+  }, [matchedMsp, resultUnit]);
+
+  const initialTransportNumeric = useMemo(() => {
+    if (formData.transportCost && Number(formData.transportCost) > 0) {
+      return Number(formData.transportCost);
+    }
+    return (
+      result?.netProfit?.estimatedTransportNumeric ??
+      parseINRNumber(result?.netProfit?.estimatedTransport) ??
+      0
+    );
+  }, [formData.transportCost, result]);
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setCalcRateOverride(null);
+    onSearch();
+  };
+
+  if (loading) {
+    return (
+      <div className="space-y-6" aria-busy="true" aria-label="Fetching live mandi prices">
+        <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-4 animate-pulse">
+          <div className="h-4 w-48 bg-slate-200 rounded" />
+          <div className="h-9 w-72 bg-slate-200 rounded" />
+          <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-100">
+            <div className="h-12 bg-slate-100 rounded" />
+            <div className="h-12 bg-slate-100 rounded" />
+            <div className="h-12 bg-slate-100 rounded" />
+          </div>
+        </div>
+        <div className="bg-white border border-slate-200 rounded-lg p-6 h-64 animate-pulse">
+          <div className="h-4 w-40 bg-slate-200 rounded mb-6" />
+          <div className="h-40 w-full bg-slate-100 rounded" />
+        </div>
+        <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-3 animate-pulse">
+          <div className="h-4 w-52 bg-slate-200 rounded mb-4" />
+          <div className="h-10 w-full bg-slate-100 rounded" />
+          <div className="h-10 w-full bg-slate-100 rounded" />
+          <div className="h-10 w-full bg-slate-100 rounded" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!result) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h2 className="font-display text-2xl font-semibold text-slate-900">
+            Check Live Indian APMC Mandi Prices
+          </h2>
+          <p className="text-sm text-slate-600 mt-1">
+            Select your state, district, and crop (in English or local Indian names like Pyaaz, Gehu, Kapas) to compare live mandi rates, official 2026-27 MSP, and net take-home profit.
+          </p>
+        </div>
+
+        <form
+          onSubmit={handleFormSubmit}
+          className="bg-white border border-slate-200 rounded-lg p-5 sm:p-6 space-y-6"
+        >
+          {/* Step 1: Location */}
+          <LocationSelector
+            state={formData.state}
+            district={formData.district}
+            homeLocation={homeLocation}
+            onStateChange={(val) => onFormChange((prev) => ({ ...prev, state: val }))}
+            onDistrictChange={(val) => onFormChange((prev) => ({ ...prev, district: val }))}
+            onSaveHomeLocation={onSaveHomeLocation}
+          />
+
+          <hr className="border-slate-200" />
+
+          {/* Step 2: Crop & Quantity */}
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-slate-900">
+                Crop & Quantity
+              </span>
+              <div className="inline-flex items-center p-1 bg-slate-100 rounded-md overflow-x-auto max-w-full">
+                {INDIAN_CROP_PRESETS.map((group) => (
+                  <button
+                    key={group.category}
+                    type="button"
+                    onClick={() => setSelectedPresetCat(group.category)}
+                    className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      selectedPresetCat === group.category
+                        ? 'bg-white text-slate-900 shadow-xs font-semibold'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {group.category}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Quick Indian Crop Presets */}
+            <div className="flex flex-wrap gap-2">
+              {activeCategoryCrops.map((crop) => {
+                const selected = formData.cropName.toLowerCase() === crop.toLowerCase();
+                return (
+                  <button
+                    key={crop}
+                    type="button"
+                    onClick={() => onFormChange((prev) => ({ ...prev, cropName: crop }))}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
+                      selected
+                        ? 'bg-[#15803D] text-white border-[#15803D]'
+                        : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400 hover:text-slate-900'
+                    }`}
+                  >
+                    {crop}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-1">
+              <div className="sm:col-span-6 relative">
+                <label
+                  htmlFor="crop-name-input"
+                  className="block text-xs font-medium text-slate-600 mb-1.5"
+                >
+                  Crop Name (English or Local Name)
+                </label>
+                <input
+                  id="crop-name-input"
+                  type="text"
+                  autoComplete="off"
+                  value={formData.cropName}
+                  onFocus={() => setCropSuggestionsOpen(true)}
+                  onBlur={() => window.setTimeout(() => setCropSuggestionsOpen(false), 150)}
+                  onChange={(e) => {
+                    onFormChange((prev) => ({ ...prev, cropName: e.target.value }));
+                    setCropSuggestionsOpen(true);
+                  }}
+                  placeholder="e.g. Pyaaz, Kanda, Gehu, Kapas, Haldi, Wheat"
+                  className="w-full h-11 px-3.5 bg-white border border-slate-300 rounded-md text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15"
+                />
+                {cropSuggestionsOpen && cropSuggestions.length > 0 && (
+                  <div
+                    role="listbox"
+                    aria-label="Matching Indian crops"
+                    className="absolute left-0 right-0 top-[68px] z-30 bg-white border border-slate-200 rounded-md shadow-lg max-h-60 overflow-y-auto divide-y divide-slate-100"
+                  >
+                    {cropSuggestions.map(({ entry, matchedAlias }) => (
+                      <button
+                        key={entry.canonical}
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          onFormChange((prev) => ({ ...prev, cropName: entry.canonical }));
+                          setCropSuggestionsOpen(false);
+                        }}
+                        className="w-full px-3.5 py-2.5 text-left hover:bg-slate-50 transition-colors flex items-baseline justify-between gap-3 cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <span className="text-sm font-medium text-slate-900">
+                            {entry.canonical}
+                          </span>
+                          {matchedAlias && (
+                            <span className="ml-1.5 text-xs font-semibold text-[#15803D]">
+                              ({matchedAlias})
+                            </span>
+                          )}
+                          <p className="text-xs text-slate-500 truncate mt-0.5">
+                            {entry.localNames.slice(0, 6).join(', ')}
+                          </p>
+                        </div>
+                        <span className="text-[11px] text-slate-400 shrink-0">
+                          {entry.category}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {resolvedCropInfo.matchedLocal && (
+                  <p className="mt-1.5 text-xs text-slate-600">
+                    Recognized as{' '}
+                    <strong className="font-semibold text-slate-900">
+                      {resolvedCropInfo.canonical}
+                    </strong>{' '}
+                    ({resolvedCropInfo.matchedLocal})
+                  </p>
+                )}
+                {matchedMsp && (
+                  <p className="mt-1 text-xs text-[#15803D] font-mono tabular-nums">
+                    Official {matchedMsp.marketingSeason} MSP: {formatINR(matchedMsp.mspCurrent)}/Quintal
+                  </p>
+                )}
+              </div>
+
+              <div className="sm:col-span-3">
+                <label
+                  htmlFor="quantity-input"
+                  className="block text-xs font-medium text-slate-600 mb-1.5"
+                >
+                  Quantity
+                </label>
+                <input
+                  id="quantity-input"
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="any"
+                  value={formData.quantity}
+                  onChange={(e) =>
+                    onFormChange((prev) => ({ ...prev, quantity: e.target.value }))
+                  }
+                  placeholder="10"
+                  className="w-full h-11 px-3.5 bg-white border border-slate-300 rounded-md font-mono text-base sm:text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15"
+                />
+              </div>
+
+              <div className="sm:col-span-3">
+                <label
+                  htmlFor="unit-select"
+                  className="block text-xs font-medium text-slate-600 mb-1.5"
+                >
+                  Unit
+                </label>
+                <select
+                  id="unit-select"
+                  value={formData.unit}
+                  onChange={(e) =>
+                    onFormChange((prev) => ({
+                      ...prev,
+                      unit: e.target.value as IndianWeightUnit,
+                    }))
+                  }
+                  className="w-full h-11 px-3.5 bg-white border border-slate-300 rounded-md text-base sm:text-sm text-slate-900 focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15 cursor-pointer"
+                >
+                  <option value="Quintal">Quintal (100 kg)</option>
+                  <option value="Kg">Kilogram (Kg)</option>
+                  <option value="Ton">Metric Ton (10 q)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <hr className="border-slate-200" />
+
+          {/* Step 3: Optional Transport */}
+          <div className="space-y-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-sm font-semibold text-slate-900">
+                Transport Details
+              </span>
+              <span className="text-xs text-slate-500">
+                Optional, leave blank for district estimate
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="transport-cost-input"
+                  className="block text-xs font-medium text-slate-600 mb-1.5"
+                >
+                  Estimated Freight Cost (₹)
+                </label>
+                <input
+                  id="transport-cost-input"
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="any"
+                  value={formData.transportCost}
+                  onChange={(e) =>
+                    onFormChange((prev) => ({ ...prev, transportCost: e.target.value }))
+                  }
+                  placeholder="e.g. 1200"
+                  className="w-full h-11 px-3.5 bg-white border border-slate-300 rounded-md font-mono text-base sm:text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="distance-input"
+                  className="block text-xs font-medium text-slate-600 mb-1.5"
+                >
+                  Distance to Mandi (km)
+                </label>
+                <input
+                  id="distance-input"
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="any"
+                  value={formData.marketDistance}
+                  onChange={(e) =>
+                    onFormChange((prev) => ({ ...prev, marketDistance: e.target.value }))
+                  }
+                  placeholder="e.g. 25"
+                  className="w-full h-11 px-3.5 bg-white border border-slate-300 rounded-md font-mono text-base sm:text-sm tabular-nums text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15"
+                />
+              </div>
+            </div>
+          </div>
+
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-[#B91C1C] px-4 py-3 rounded-md text-sm flex items-center justify-between gap-3">
+              <span>{error}</span>
+              <button
+                type="button"
+                onClick={onDismissError}
+                className="text-xs font-semibold underline cursor-pointer shrink-0"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+            <p className="text-xs text-slate-500">
+              Searches live APMC mandi prices and compares with official 2026-27 CACP MSP.
+            </p>
+            <button
+              type="submit"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-md transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D] focus-visible:ring-offset-2"
+            >
+              <Search className="w-4 h-4" />
+              Check Live Mandi Price
+            </button>
+          </div>
+        </form>
+      </div>
+    );
+  }
+
+  // Results View
+  const isOffSeason = result.availability?.status === 'Off-Season';
+  const trendColor =
+    result.livePrice.trend === 'Rising'
+      ? 'text-[#15803D]'
+      : result.livePrice.trend === 'Falling'
+        ? 'text-[#B91C1C]'
+        : result.livePrice.trend === 'Off-Season'
+          ? 'text-[#B45309]'
+          : 'text-slate-600';
+
+  const recColor =
+    result.recommendation.action === 'Sell Now'
+      ? 'text-[#15803D]'
+      : result.recommendation.action === 'Wait'
+        ? 'text-[#B45309]'
+        : 'text-slate-900';
+
+  const fetchedLabel = result.summary.fetchedAt
+    ? new Date(result.summary.fetchedAt).toLocaleString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : 'Just now';
+
+  return (
+    <div className="space-y-6">
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-[#B91C1C] px-4 py-3 rounded-md text-sm flex items-center justify-between gap-3">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={onDismissError}
+            className="text-xs font-semibold underline cursor-pointer shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Off-Season or Indicative Data Notice */}
+      {isOffSeason && result.availability && (
+        <div className="bg-amber-50 border border-amber-200 rounded-lg px-5 py-4 text-sm text-amber-950">
+          <div className="font-display font-semibold text-[#B45309]">
+            Off-Season in India Right Now · Peak APMC Window: {result.availability.peakMonths}
+          </div>
+          <p className="mt-1 text-slate-700 leading-relaxed">
+            {result.availability.note}
+          </p>
+        </div>
+      )}
+
+      {!isOffSeason && result.availability?.status === 'Limited / Cold Storage' && (
+        <div className="bg-slate-50 border border-slate-200 rounded-lg px-5 py-3.5 text-xs text-slate-700">
+          <strong className="font-semibold text-slate-900">
+            Off-Peak / Cold-Storage Supply ({result.availability.peakMonths}):
+          </strong>{' '}
+          {result.availability.note}
+        </div>
+      )}
+
+      {/* Headline Rate Card */}
+      <section className="bg-white border border-slate-200 rounded-lg p-5 sm:p-6">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 border-b border-slate-200">
+          <div>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 mb-1.5">
+              <span>{result.summary.location}</span>
+              <span aria-hidden="true">·</span>
+              <span>Per {resultUnit}</span>
+              <span aria-hidden="true">·</span>
+              <span>Updated {fetchedLabel}</span>
+              {result.dataQuality?.sources && result.dataQuality.sources.length > 0 && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>Sources: {result.dataQuality.sources.join(', ')}</span>
+                </>
+              )}
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-slate-900">
+              {result.summary.crop}
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onToggleWatchlist}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
+                isSavedInWatchlist
+                  ? 'bg-[#15803D]/10 border-[#15803D]/30 text-[#15803D]'
+                  : 'bg-white border-slate-300 text-slate-700 hover:border-slate-400 hover:text-slate-900'
+              }`}
+            >
+              {isSavedInWatchlist ? (
+                <>
+                  <BookmarkCheck className="w-3.5 h-3.5" />
+                  Saved in Watchlist
+                </>
+              ) : (
+                <>
+                  <Bookmark className="w-3.5 h-3.5" />
+                  Save to Watchlist
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setCalcRateOverride(null);
+                onSearch();
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:text-slate-900 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        {/* Key Numeric Metrics Strip */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-5">
+          <div>
+            <p className="text-xs text-slate-500 mb-1">
+              {isOffSeason ? 'Off-Season Reference Rate' : 'Modal / Average Rate'}
+            </p>
+            <p className="font-mono text-2xl sm:text-3xl font-semibold tabular-nums text-slate-900">
+              {result.livePrice.average}
+            </p>
+            <p className={`inline-flex items-center gap-1 text-xs font-semibold mt-1 ${trendColor}`}>
+              {result.livePrice.trend === 'Rising' ? (
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              ) : result.livePrice.trend === 'Falling' ? (
+                <ArrowDownRight className="w-3.5 h-3.5" />
+              ) : (
+                <Minus className="w-3.5 h-3.5" />
+              )}
+              {result.livePrice.trend === 'Off-Season'
+                ? 'Off-Season (No Active Trend)'
+                : `${result.livePrice.trend} Trend`}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-xs text-slate-500 mb-1">Minimum Rate</p>
+            <p className="font-mono text-xl font-semibold tabular-nums text-slate-800">
+              {result.livePrice.min}
+            </p>
+            <p className="text-xs text-slate-500 mt-1">Lower grade / arrival</p>
+          </div>
+
+          <div>
+            <p className="text-xs text-slate-500 mb-1">Maximum Rate</p>
+            <p className="font-mono text-xl font-semibold tabular-nums text-slate-800">
+              {result.livePrice.max}
+            </p>
+            <p className="text-xs text-slate-500 mt-1">FAQ / Grade A lot</p>
+          </div>
+
+          <div>
+            <p className="text-xs text-slate-500 mb-1">Official CACP MSP</p>
+            {mspComparison ? (
+              <>
+                <p className="font-mono text-xl font-semibold tabular-nums text-slate-900">
+                  {formatINR(mspComparison.record.mspCurrent)}/q
+                </p>
+                <p
+                  className={`text-xs font-mono font-semibold tabular-nums mt-1 ${
+                    mspComparison.isAbove ? 'text-[#15803D]' : 'text-[#B91C1C]'
+                  }`}
+                >
+                  {mspComparison.isAbove ? '+' : ''}
+                  {formatINR(Math.round(mspComparison.diff))} (
+                  {mspComparison.isAbove ? '+' : ''}
+                  {mspComparison.pct.toFixed(1)}%) vs MSP
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-sm font-medium text-slate-700 mt-1">
+                  Not MSP-covered
+                </p>
+                <p className="text-xs text-slate-500 mt-1">
+                  Market-determined rate
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Price Trend Chart with MSP Reference Line */}
+      {result.priceTrend && (
+        <PriceTrendChart
+          trends={result.priceTrend}
+          unit={resultUnit}
+          mspPerUnit={mspPerActiveUnit}
+          mspLabel={
+            matchedMsp && mspPerActiveUnit
+              ? `Official MSP ${formatINR(Math.round(mspPerActiveUnit))}/${resultUnit}`
+              : undefined
+          }
+          trendUnavailableReason={result.dataQuality?.trendUnavailableReason}
+          sources={result.dataQuality?.sources}
+          groundedWithWebSearch={result.dataQuality?.groundedWithWebSearch}
+        />
+      )}
+
+      {/* Nearby APMC Mandi Comparison Table */}
+      <section className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+          <div>
+            <h2 className="font-display text-base font-semibold text-slate-900">
+              Nearby APMC Mandi Comparison
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Compare local rates and distance. Click any mandi to load its rate into the profit calculator below.
+            </p>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+                <th className="py-3 px-5 sm:px-6">APMC / Mandi</th>
+                <th className="py-3 px-4">Assessment</th>
+                <th className="py-3 px-4 text-right">Distance</th>
+                <th className="py-3 px-4 text-right">Rate (₹)</th>
+                <th className="py-3 px-5 sm:px-6 text-right">Calculator</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-sm">
+              {(result.marketComparison || []).map((market, idx) => {
+                const parsedRate = market.numericPrice ?? parseINRNumber(market.price);
+                const isSelectedInCalc = calcRateOverride?.mandiName === market.name;
+                return (
+                  <tr
+                    key={`${market.name}-${idx}`}
+                    className={`transition-colors ${
+                      market.isBest ? 'bg-[#15803D]/[0.04]' : 'hover:bg-slate-50'
+                    }`}
+                  >
+                    <td className="py-3.5 px-5 sm:px-6 font-medium text-slate-900">
+                      <div>{market.name}</div>
+                      {market.isBest && (
+                        <div className="text-xs font-semibold text-[#15803D] mt-0.5">
+                          Recommended Best Net Return
+                        </div>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4 text-slate-600">{market.note}</td>
+                    <td className="py-3.5 px-4 text-right font-mono tabular-nums text-slate-600 whitespace-nowrap">
+                      {market.distance}
+                    </td>
+                    <td className="py-3.5 px-4 text-right font-mono font-semibold tabular-nums text-slate-900 whitespace-nowrap">
+                      {market.price}
+                    </td>
+                    <td className="py-3.5 px-5 sm:px-6 text-right whitespace-nowrap">
+                      {parsedRate ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCalcRateOverride({ rate: parsedRate, mandiName: market.name })
+                          }
+                          className={`text-xs font-semibold transition-colors cursor-pointer ${
+                            isSelectedInCalc
+                              ? 'text-[#15803D]'
+                              : 'text-slate-600 hover:text-slate-900 underline underline-offset-2'
+                          }`}
+                        >
+                          {isSelectedInCalc ? 'Loaded' : 'Use rate'}
+                        </button>
+                      ) : (
+                        <span className="text-xs text-slate-400">-</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Interactive Net Profit Calculator */}
+      <NetProfitCalculator
+        cropName={result.summary.crop}
+        unit={resultUnit}
+        initialQuantity={Number(formData.quantity) || 10}
+        initialRate={calcRateOverride?.rate ?? averageNumeric}
+        initialTransport={initialTransportNumeric}
+        initialFeePercent={result.netProfit?.estimatedFeePercent ?? 3}
+        selectedMandiLabel={calcRateOverride?.mandiName}
+        summaryNote={result.netProfit?.message}
+      />
+
+      {/* Selling, Seasonal & Storage Guidance */}
+      <section className="bg-white border border-slate-200 rounded-lg p-5 sm:p-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <p className="text-xs font-medium text-slate-500 mb-1">
+              Selling Recommendation
+            </p>
+            <h2 className={`font-display text-xl font-semibold mb-2 ${recColor}`}>
+              {result.recommendation.action}
+            </h2>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              {result.recommendation.reason}
+            </p>
+            {result.recommendation.batchAdvice && (
+              <p className="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600 leading-relaxed">
+                <strong className="font-semibold text-slate-800">Lot & Batch Strategy:</strong>{' '}
+                {result.recommendation.batchAdvice}
+              </p>
+            )}
+          </div>
+
+          <div className="border-t md:border-t-0 md:border-l border-slate-200 pt-5 md:pt-0 md:pl-6 space-y-3">
+            <div>
+              <h3 className="font-display text-sm font-semibold text-slate-900 mb-1">
+                Storage & Grading Advisory
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                {result.recommendation.storageAdvice ||
+                  'Clean and grade lots by size and moisture before auction to qualify for FAQ / Grade A bidding.'}
+              </p>
+              {result.recommendation.shelfLife && (
+                <p className="text-xs text-slate-500 mt-1.5">
+                  Typical shelf life: <strong className="font-medium text-slate-700">{result.recommendation.shelfLife}</strong>
+                </p>
+              )}
+            </div>
+
+            {result.seasonalInsight && (
+              <div className="pt-3 border-t border-slate-100">
+                <h3 className="font-display text-sm font-semibold text-slate-900 mb-1">
+                  Seasonal Arrival Context
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  {result.seasonalInsight}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Inter-State Terminal Mandis Section */}
+      <section className="bg-white border border-slate-200 rounded-lg p-5 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="font-display text-base font-semibold text-slate-900">
+              Inter-State Wholesale & Terminal Mandis
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Compare your district APMC against major terminal mandis in other Indian states.
+            </p>
+          </div>
+
+          {!interStateResult && (
+            <button
+              type="button"
+              onClick={onCheckInterState}
+              disabled={interStateLoading}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-slate-900 bg-white border border-slate-300 hover:border-slate-500 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+            >
+              <Truck className="w-4 h-4 text-slate-600" />
+              {interStateLoading ? 'Checking Inter-State Rates...' : 'Find Inter-State Buyers'}
+            </button>
+          )}
+        </div>
+
+        {interStateLoading && (
+          <div className="mt-5 pt-5 border-t border-slate-100 space-y-3 animate-pulse">
+            <div className="h-4 w-64 bg-slate-200 rounded" />
+            <div className="h-10 w-full bg-slate-100 rounded" />
+            <div className="h-10 w-full bg-slate-100 rounded" />
+          </div>
+        )}
+
+        {interStateError && !interStateLoading && (
+          <div className="mt-5 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-sm text-[#B91C1C]">
+            <span>{interStateError}</span>
+            <button
+              type="button"
+              onClick={onCheckInterState}
+              className="text-xs font-semibold underline cursor-pointer"
+            >
+              Try Again
+            </button>
+          </div>
+        )}
+
+        {interStateResult && !interStateLoading && (
+          <div className="mt-5 pt-5 border-t border-slate-200 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+              <div>
+                <p
+                  className={`text-sm font-semibold ${
+                    interStateResult.isExportSuitable ? 'text-[#15803D]' : 'text-[#B45309]'
+                  }`}
+                >
+                  {interStateResult.isExportSuitable
+                    ? 'Suitable for Inter-State Sale'
+                    : 'Local District Sale Recommended'}
+                </p>
+                <p className="text-sm text-slate-600 mt-1">
+                  {interStateResult.suitabilityReason}
+                </p>
+              </div>
+              <div className="text-xs font-mono text-slate-600 shrink-0">
+                Verdict:{' '}
+                <strong className="font-semibold text-slate-900">
+                  {interStateResult.comparison?.recommendation || 'Local'}
+                </strong>
+              </div>
+            </div>
+
+            {interStateResult.options && interStateResult.options.length > 0 && (
+              <div className="overflow-x-auto border border-slate-200 rounded-md">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+                      <th className="py-2.5 px-4">Destination Hub</th>
+                      <th className="py-2.5 px-4">Buyer Type</th>
+                      <th className="py-2.5 px-4 text-right">Distance</th>
+                      <th className="py-2.5 px-4 text-right">Price Range</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-sm">
+                    {interStateResult.options.map((opt, idx) => (
+                      <tr key={idx}>
+                        <td className="py-3 px-4">
+                          <div className="font-medium text-slate-900">{opt.destination}</div>
+                          <div className="text-xs text-slate-500 mt-0.5">{opt.transportNote}</div>
+                        </td>
+                        <td className="py-3 px-4 text-slate-600">{opt.buyerType}</td>
+                        <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-600 whitespace-nowrap">
+                          {opt.distance}
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono font-semibold tabular-nums text-[#15803D] whitespace-nowrap">
+                          {opt.priceRange}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {interStateResult.comparison?.analysis && (
+              <div className="text-sm text-slate-700 leading-relaxed">
+                <strong className="font-semibold text-slate-900">Comparison:</strong>{' '}
+                {interStateResult.comparison.analysis}
+              </div>
+            )}
+
+            {interStateResult.exportTip && (
+              <p className="text-xs text-slate-500 pt-2 border-t border-slate-100">
+                <strong className="font-medium text-slate-700">e-NAM & Logistics Note:</strong>{' '}
+                {interStateResult.exportTip}
+              </p>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Bottom Action */}
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => {
+            setCalcRateOverride(null);
+            onResetResult();
+          }}
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:border-slate-500 rounded-md transition-colors cursor-pointer"
+        >
+          Check Another Crop
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+};
