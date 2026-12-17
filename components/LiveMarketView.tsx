@@ -911,17 +911,10 @@ export const LiveMarketView: React.FC<LiveMarketViewProps> = ({
             )}
 
             {interStateResult.comparison?.analysis && (
-              <div className="text-sm text-slate-700 leading-relaxed">
-                <strong className="font-semibold text-slate-900">Comparison:</strong>{' '}
+              <div className="bg-slate-50 border border-slate-200 rounded-md px-4 py-3 text-sm text-slate-700 leading-snug">
+                <span className="font-semibold text-slate-900">Quick Take:</span>{' '}
                 {interStateResult.comparison.analysis}
               </div>
-            )}
-
-            {interStateResult.exportTip && (
-              <p className="text-xs text-slate-500 pt-2 border-t border-slate-100">
-                <strong className="font-medium text-slate-700">e-NAM & Logistics Note:</strong>{' '}
-                {interStateResult.exportTip}
-              </p>
             )}
           </div>
         )}

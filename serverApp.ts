@@ -1270,25 +1270,24 @@ const INDIA_MARKET_PRICE_SCHEMA_DESC = `{
 
 const INDIA_INTERSTATE_SCHEMA_DESC = `{
   "isExportSuitable": true,
-  "suitabilityReason": "string (why this crop and quantity is or is not suitable for inter-state transport in India)",
+  "suitabilityReason": "string (1 short sentence under 16 words explaining if this quantity justifies inter-state freight)",
   "options": [
     {
-      "destination": "string (Major Indian Terminal Mandi & City, e.g. Azadpur Mandi, Delhi)",
-      "buyerType": "string (e.g. Terminal Wholesale Mandi, Regional FPO Aggregator, Processing Mill)",
+      "destination": "string (Real existing Indian APMC / terminal wholesale market & city, e.g. Vashi APMC Market, Navi Mumbai)",
+      "buyerType": "string (e.g. Terminal APMC Market, Wholesale Auction Yard, Processing Mill)",
       "priceRange": "string (e.g. ₹2,900 - ₹3,250 / Quintal)",
-      "distance": "string (e.g. 1,150 km)",
-      "transportNote": "string (e.g. 'Requires ventilated truck; transit loss ~4-6%')"
+      "distance": "string (e.g. 420 km)",
+      "transportNote": "string (max 8 words, e.g. 'Shared truck ~₹6,000; ~4% transit loss')"
     }
   ],
   "bestOption": {
     "destination": "string",
-    "reason": "string"
+    "reason": "string (1 short sentence)"
   },
   "comparison": {
-    "analysis": "string (direct financial and risk comparison of selling locally vs shipping inter-state)",
+    "analysis": "string (MAX 2 short sentences under 30 words total: compare local rate vs best out-of-state rate minus freight, no long paragraph)",
     "recommendation": "Local" | "Inter-State"
-  },
-  "exportTip": "string (practical e-NAM, grading, or shared-truck tip for Indian farmers)"
+  }
 }`;
 
 function parsePositiveRupee(raw: unknown): number | undefined {
@@ -1657,28 +1656,45 @@ function normalizeAndVerifyMarketPrice(
   });
 }
 
+function normalizeInterstateText(text: string): string {
+  return text
+    .replace(/\bmandis\b/gi, (m) => (m[0] === 'M' ? 'Markets' : 'markets'))
+    .replace(/\bmandi\b/gi, (m) => (m[0] === 'M' ? 'Market' : 'market'))
+    .trim();
+}
+
 function normalizeInterstatePayload(parsed: Record<string, unknown>): Record<string, unknown> {
   const comparison = (parsed.comparison as Record<string, unknown>) || {};
   const bestOption = (parsed.bestOption as Record<string, unknown>) || {};
+  const rawOptions = Array.isArray(parsed.options) ? parsed.options : [];
+  const options = rawOptions
+    .filter((o): o is Record<string, unknown> => Boolean(o && typeof o === 'object'))
+    .map((o) => ({
+      destination: typeof o.destination === 'string' ? normalizeInterstateText(o.destination) : '',
+      buyerType: typeof o.buyerType === 'string' ? normalizeInterstateText(o.buyerType) : '',
+      priceRange: typeof o.priceRange === 'string' ? o.priceRange.trim() : '',
+      distance: typeof o.distance === 'string' ? o.distance.trim() : '',
+      transportNote: typeof o.transportNote === 'string' ? normalizeInterstateText(o.transportNote) : '',
+    }));
+
   return stripEmDashesDeep({
     isExportSuitable: Boolean(parsed.isExportSuitable),
     suitabilityReason:
-      typeof parsed.suitabilityReason === 'string'
-        ? parsed.suitabilityReason
+      typeof parsed.suitabilityReason === 'string' && parsed.suitabilityReason.trim()
+        ? normalizeInterstateText(parsed.suitabilityReason)
         : 'Evaluated based on transport cost, quantity, and perishability.',
-    options: Array.isArray(parsed.options) ? parsed.options : [],
+    options,
     bestOption: {
-      destination: typeof bestOption.destination === 'string' ? bestOption.destination : '',
-      reason: typeof bestOption.reason === 'string' ? bestOption.reason : '',
+      destination: typeof bestOption.destination === 'string' ? normalizeInterstateText(bestOption.destination) : '',
+      reason: typeof bestOption.reason === 'string' ? normalizeInterstateText(bestOption.reason) : '',
     },
     comparison: {
       analysis:
-        typeof comparison.analysis === 'string'
-          ? comparison.analysis
-          : 'Compare freight and transit shrinkage against local district APMC bids.',
+        typeof comparison.analysis === 'string' && comparison.analysis.trim()
+          ? normalizeInterstateText(comparison.analysis)
+          : 'Freight and transit loss outweigh the out-of-state price gap for this lot size.',
       recommendation: comparison.recommendation === 'Inter-State' ? 'Inter-State' : 'Local',
     },
-    exportTip: typeof parsed.exportTip === 'string' ? parsed.exportTip : '',
   });
 }
 
@@ -1859,22 +1875,23 @@ export function createApiApp(): Express {
 
       const userPrompt = `
         ${seasonContext}
-        Search the web for INTER-STATE Indian wholesale terminal mandi opportunities for:
+        Search the web for INTER-STATE Indian wholesale terminal market opportunities for:
         Crop: ${displayCrop} (farmer searched: "${rawCropName}")
         Origin: ${district ? `${district}, ` : ''}${state}, India
         Quantity: ${quantity} ${unit}
 
-        REQUIREMENTS (INDIA ONLY, STRICTLY ENGLISH):
-        1. Assess whether transporting ${quantity} ${unit} of ${canonicalCrop} from ${district || state}, ${state} to another Indian state is economically viable right now (${dateCtx.monthName}). If the crop is off-season, state that honestly.
-        2. List 2 to 3 major terminal mandis or wholesale hubs in OTHER Indian states (e.g., Azadpur Delhi, Vashi Navi Mumbai, Yeshwanthpur Bengaluru, Koyambedu Chennai, Bowenpally Hyderabad, Devi Ahilya Indore, etc.) with realistic ₹/${unit} price ranges and approximate distance in km.
-        3. Compare selling locally at the district APMC vs shipping inter-state (factoring freight, transit shrinkage, and e-NAM / FPO aggregation options).
-        4. Set comparison.recommendation to either "Local" or "Inter-State".
-        5. Plain, clear English only. Currency in ₹ (INR), distances in km. Never use em dashes or en dashes; use plain hyphens (-).
+        REQUIREMENTS (INDIA ONLY, STRICTLY ENGLISH, CONCISE & LEGITIMATE):
+        1. List ONLY 2 to 3 real, existing major APMC / terminal wholesale markets in OTHER Indian states (such as Azadpur APMC Market Delhi, Vashi APMC Market Navi Mumbai, Yeshwanthpur APMC Market Bengaluru, Koyambedu Wholesale Market Chennai, Bowenpally Market Hyderabad, Devi Ahilya Bai Holkar Market Indore, Lasalgaon APMC Market Nashik) with realistic current ₹/${unit} price ranges and accurate highway distance in km.
+        2. suitabilityReason: Write ONLY 1 short sentence (max 16 words) on whether ${quantity} ${unit} covers inter-state freight right now (${dateCtx.monthName}).
+        3. transportNote per option: max 8 words (e.g. "Shared truck ~₹6,000; ~4% transit loss").
+        4. comparison.analysis: Keep it VERY SHORT and to the point (MAX 2 short sentences, under 30 words total). Example style: "Local rate (~₹2,600-₹2,800) beats out-of-state options because ₹6,000-₹24,000 freight wipes out the ₹200-₹400/${unit} price gap on ${quantity} ${unit}." Do NOT write long paragraphs or repeat every city's breakdown.
+        5. Set comparison.recommendation to either "Local" or "Inter-State".
+        6. Use the word "Market" instead of "Mandi". Currency in ₹ (INR), distances in km. Never use em dashes or en dashes; use plain hyphens (-).
       `;
 
       const result = await generateStructuredWithFailover<Record<string, unknown>>({
         systemPrompt:
-          'You are an honest Indian agricultural trade and inter-state mandi logistics analyst with live web search. Understand Indian local crop names written in English. Return strictly valid English JSON matching the requested schema. Never use em dashes.',
+          'You are an honest Indian agricultural trade and inter-state market logistics analyst with live web search. Cite only real existing Indian APMC terminal markets, use the word Market instead of Mandi, and keep all explanations crisp, factual, and ultra-short. Return strictly valid English JSON matching the requested schema. Never use em dashes.',
         userPrompt,
         schemaDescription: INDIA_INTERSTATE_SCHEMA_DESC,
         validate: isValidInterstatePayload,

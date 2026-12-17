@@ -118,7 +118,7 @@ export interface InterStateMarketResponse {
     analysis: string;
     recommendation: 'Local' | 'Inter-State';
   };
-  exportTip: string;
+  exportTip?: string;
 }
 
 export type CropSeason = 'Kharif' | 'Rabi';
