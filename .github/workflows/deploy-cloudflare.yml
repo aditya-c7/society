@@ -1,0 +1,45 @@
+name: Deploy society to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: society-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_DEPLOY_TOKEN: ${{ secrets.CF_WORKERS_DEPLOY_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Build the frontend
+        run: npm run build
+      - name: Validate the Worker bundle
+        run: ./node_modules/.bin/wrangler deploy --dry-run
+      - name: Deploy the society Worker
+        if: env.HAS_DEPLOY_TOKEN == 'true'
+        run: ./node_modules/.bin/wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_WORKERS_DEPLOY_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 6cc3a24e6773332c1c7c3f15823337fd
+      - name: Report missing deployment credential
+        if: env.HAS_DEPLOY_TOKEN != 'true'
+        run: |
+          echo '::notice::Build verified. Add the CF_WORKERS_DEPLOY_TOKEN repository secret to deploy.'
+          echo 'Build verified. Deployment skipped because CF_WORKERS_DEPLOY_TOKEN is missing.' >> "$GITHUB_STEP_SUMMARY"
