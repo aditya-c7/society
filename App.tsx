@@ -11,6 +11,7 @@ import {
 } from './types';
 import { parseINRNumber } from './constants';
 import {
+  clearHomeLocation,
   clearSearchHistory,
   loadHomeLocation,
   loadSearchHistory,
@@ -69,15 +70,36 @@ const App: React.FC = () => {
     null,
   );
 
-  const handleSaveHomeLocation = (loc: HomeLocation) => {
+  const handleSaveHomeLocation = (loc: HomeLocation | null) => {
+    if (!loc || !loc.state) {
+      setHomeLocation(null);
+      clearHomeLocation();
+      return;
+    }
     setHomeLocation(loc);
     saveHomeLocation(loc);
+    if (!result) {
+      setFormData((prev) => ({
+        ...prev,
+        state: loc.state,
+        district: loc.district,
+      }));
+    }
   };
 
   const runLiveSearch = async (queryData: MarketPriceFormData) => {
     if (!queryData.state || !queryData.cropName.trim()) {
       setError('Please select an Indian State and enter a Crop Name.');
       return;
+    }
+
+    if (!homeLocation) {
+      const autoLoc: HomeLocation = {
+        state: queryData.state,
+        district: queryData.district,
+      };
+      setHomeLocation(autoLoc);
+      saveHomeLocation(autoLoc);
     }
 
     setError(null);
@@ -312,6 +334,7 @@ const App: React.FC = () => {
       onSelectTab={setActiveTab}
       onBackToWelcome={() => setShowWelcome(true)}
       homeLocation={homeLocation}
+      onSaveHomeLocation={handleSaveHomeLocation}
       watchlistCount={watchlist.length}
       historyCount={history.length}
       headerAction={headerAction}

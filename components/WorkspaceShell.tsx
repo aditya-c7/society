@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   TrendingUp,
   Scale,
@@ -6,9 +6,10 @@ import {
   Clock,
   MapPin,
   ArrowLeft,
+  X,
 } from 'lucide-react';
 import { HomeLocation, WorkspaceTab } from '../types';
-import { OFFICIAL_MSP_DATA } from '../constants';
+import { INDIAN_LOCATIONS, OFFICIAL_MSP_DATA } from '../constants';
 import { CropLogo } from './CropLogo';
 
 interface WorkspaceShellProps {
@@ -16,6 +17,7 @@ interface WorkspaceShellProps {
   onSelectTab: (tab: WorkspaceTab) => void;
   onBackToWelcome: () => void;
   homeLocation: HomeLocation | null;
+  onSaveHomeLocation: (loc: HomeLocation | null) => void;
   watchlistCount: number;
   historyCount: number;
   headerAction?: React.ReactNode;
@@ -34,11 +36,51 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   onSelectTab,
   onBackToWelcome,
   homeLocation,
+  onSaveHomeLocation,
   watchlistCount,
   historyCount,
   headerAction,
   children,
 }) => {
+  const [homeModalOpen, setHomeModalOpen] = useState(false);
+  const [draftState, setDraftState] = useState(homeLocation?.state || '');
+  const [draftDistrict, setDraftDistrict] = useState(homeLocation?.district || '');
+
+  const states = useMemo(() => Object.keys(INDIAN_LOCATIONS).sort(), []);
+  const districts = useMemo(() => {
+    if (!draftState || !INDIAN_LOCATIONS[draftState]) return [];
+    return [...INDIAN_LOCATIONS[draftState]].sort();
+  }, [draftState]);
+
+  const openHomeModal = () => {
+    setDraftState(homeLocation?.state || '');
+    setDraftDistrict(homeLocation?.district || '');
+    setHomeModalOpen(true);
+  };
+
+  useEffect(() => {
+    if (!homeModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setHomeModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [homeModalOpen]);
+
+  const handleSaveDraft = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!draftState) return;
+    onSaveHomeLocation({ state: draftState, district: draftDistrict });
+    setHomeModalOpen(false);
+  };
+
+  const handleClearHome = () => {
+    onSaveHomeLocation(null);
+    setDraftState('');
+    setDraftDistrict('');
+    setHomeModalOpen(false);
+  };
+
   const navItems: Array<{
     id: WorkspaceTab;
     label: string;
@@ -74,6 +116,14 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
       count: historyCount,
     },
   ];
+
+  const homeLabel = homeLocation
+    ? `${homeLocation.district ? `${homeLocation.district}, ` : ''}${homeLocation.state}`
+    : 'Not set yet';
+
+  const compactHomeLabel = homeLocation
+    ? homeLocation.district || homeLocation.state
+    : 'Set Home District';
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-[#0F172A] flex flex-col lg:flex-row overflow-x-hidden">
@@ -119,17 +169,25 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         </nav>
 
         <div className="p-4 border-t border-slate-200 space-y-3">
-          <div className="text-xs text-slate-500">
-            <div className="flex items-center gap-1.5 text-slate-700 font-medium mb-0.5">
-              <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <span>Home District</span>
+          <button
+            type="button"
+            onClick={openHomeModal}
+            className="w-full text-left p-2 -mx-2 rounded-md hover:bg-slate-50 transition-colors cursor-pointer group"
+          >
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-700 font-medium mb-0.5">
+              <span className="flex items-center gap-1.5">
+                <MapPin className={`w-3.5 h-3.5 shrink-0 ${homeLocation ? 'text-[#15803D]' : 'text-slate-400'}`} />
+                <span>Home District</span>
+              </span>
+              <span className="text-[11px] font-semibold text-[#15803D] group-hover:underline">
+                {homeLocation ? 'Change' : 'Set'}
+              </span>
             </div>
-            <p className="pl-5 truncate">
-              {homeLocation
-                ? `${homeLocation.district ? `${homeLocation.district}, ` : ''}${homeLocation.state}`
-                : 'Not set yet'}
+            <p className={`pl-5 text-xs truncate ${homeLocation ? 'text-slate-700 font-medium' : 'text-slate-500'}`}>
+              {homeLabel}
             </p>
-          </div>
+          </button>
+
           <button
             type="button"
             onClick={onBackToWelcome}
@@ -168,9 +226,15 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
             {headerAction ? (
               <div className="shrink-0">{headerAction}</div>
             ) : (
-              <span className="text-[11px] sm:text-xs text-slate-500 whitespace-nowrap shrink-0">
-                India · INR (₹)
-              </span>
+              <button
+                type="button"
+                onClick={openHomeModal}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 max-w-[175px] sm:max-w-[240px] cursor-pointer"
+                title="Set or change your Home District"
+              >
+                <MapPin className={`w-3.5 h-3.5 shrink-0 ${homeLocation ? 'text-[#15803D]' : 'text-slate-400'}`} />
+                <span className="truncate">{compactHomeLabel}</span>
+              </button>
             )}
           </div>
         </header>
@@ -216,6 +280,131 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
           );
         })}
       </nav>
+
+      {/* Interactive Home District Picker Modal / Bottom Sheet */}
+      {homeModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="home-district-dialog-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setHomeModalOpen(false);
+          }}
+        >
+          <div className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-lg border border-slate-200 shadow-xl p-5 sm:p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2
+                  id="home-district-dialog-title"
+                  className="font-display text-lg font-semibold text-slate-900"
+                >
+                  Set Home District
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                  Used automatically when checking crops from the MSP Guide or opening the Market Desk.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setHomeModalOpen(false)}
+                aria-label="Close home district picker"
+                className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-md cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveDraft} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="modal-state-select"
+                  className="block text-xs font-medium text-slate-600 mb-1.5"
+                >
+                  State or Union Territory
+                </label>
+                <select
+                  id="modal-state-select"
+                  value={draftState}
+                  onChange={(e) => {
+                    setDraftState(e.target.value);
+                    setDraftDistrict('');
+                  }}
+                  required
+                  className="w-full h-11 px-3.5 bg-white border border-slate-300 rounded-md text-base sm:text-sm text-slate-900 focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15 cursor-pointer"
+                >
+                  <option value="">Select Indian State</option>
+                  {states.map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="modal-district-select"
+                  className="block text-xs font-medium text-slate-600 mb-1.5"
+                >
+                  District / Market Region
+                </label>
+                <select
+                  id="modal-district-select"
+                  value={draftDistrict}
+                  onChange={(e) => setDraftDistrict(e.target.value)}
+                  disabled={!draftState}
+                  className={`w-full h-11 px-3.5 border rounded-md text-base sm:text-sm focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15 ${
+                    !draftState
+                      ? 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed'
+                      : 'bg-white border-slate-300 text-slate-900 cursor-pointer'
+                  }`}
+                >
+                  <option value="">
+                    {!draftState ? 'Select state first' : 'All / Major District Markets'}
+                  </option>
+                  {districts.map((dist) => (
+                    <option key={dist} value={dist}>
+                      {dist}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 pt-2">
+                {homeLocation ? (
+                  <button
+                    type="button"
+                    onClick={handleClearHome}
+                    className="w-full sm:w-auto min-h-[42px] px-4 py-2 text-xs font-medium text-[#B91C1C] bg-white border border-red-200 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
+                  >
+                    Clear Saved District
+                  </button>
+                ) : (
+                  <div className="hidden sm:block" />
+                )}
+
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => setHomeModalOpen(false)}
+                    className="flex-1 sm:flex-initial min-h-[42px] px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:border-slate-400 rounded-md transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={!draftState}
+                    className="flex-1 sm:flex-initial min-h-[42px] px-5 py-2 text-xs font-semibold text-white bg-[#15803D] hover:bg-[#166534] disabled:opacity-50 rounded-md transition-colors cursor-pointer"
+                  >
+                    Save Home District
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -36,6 +36,15 @@ export function saveHomeLocation(location: HomeLocation): void {
   safeWrite(KEYS.HOME_LOCATION, location);
 }
 
+export function clearHomeLocation(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(KEYS.HOME_LOCATION);
+  } catch {
+    // Ignore storage errors cleanly
+  }
+}
+
 export function loadWatchlist(): WatchlistItem[] {
   return safeRead<WatchlistItem[]>(KEYS.WATCHLIST, []);
 }

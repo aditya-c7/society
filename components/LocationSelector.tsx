@@ -45,10 +45,10 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
           <button
             type="button"
             onClick={() => onSaveHomeLocation({ state, district })}
-            className={`inline-flex items-center gap-1.5 py-1 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
               isSavedHome
-                ? 'text-[#15803D]'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'text-[#15803D] bg-[#15803D]/[0.06] border-[#15803D]/25'
+                : 'text-slate-700 bg-slate-50 border-slate-200 hover:border-slate-400 hover:text-slate-900'
             }`}
           >
             {isSavedHome ? (
