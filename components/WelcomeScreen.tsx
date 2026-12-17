@@ -159,7 +159,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>Data saved locally in your browser · No account required</span>
             <span aria-hidden="true">·</span>
-            <span className="font-medium text-slate-700">Aditya Chitragar</span>
+            <span className="font-medium text-slate-700">Aditya Chitragar &amp; Basanagoda Patil</span>
           </div>
         </div>
       </footer>
