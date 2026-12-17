@@ -206,6 +206,12 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {children}
         </main>
+        <footer className="border-t border-slate-200 bg-white">
+          <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-xs text-slate-500">
+            <span>Local Farmer Market Information System · India</span>
+            <span className="font-medium text-slate-700">Aditya Chitragar</span>
+          </div>
+        </footer>
       </div>
     </div>
   );

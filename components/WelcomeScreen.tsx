@@ -156,7 +156,11 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       <footer className="border-t border-slate-200 bg-white">
         <div className="max-w-5xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-500">
           <span>Local Farmer Market Information System · India</span>
-          <span>Data saved locally in your browser · No account required</span>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>Data saved locally in your browser · No account required</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-medium text-slate-700">Aditya Chitragar</span>
+          </div>
         </div>
       </footer>
     </div>

@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "society",
+  "name": "farmers-swag",
   "main": "worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": [
