@@ -59,7 +59,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
 
       {/* Main focal area */}
       <main className="flex-1 flex items-center">
-        <div className="max-w-5xl w-full mx-auto px-6 py-16 md:py-24">
+        <div className="max-w-5xl w-full mx-auto px-6 py-12 md:py-14">
           <div className="max-w-2xl">
             <p className="text-xs font-medium text-slate-500 mb-4">
               India Agricultural Markets · 28 States & 8 UTs · INR per Quintal
@@ -153,14 +153,19 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         </div>
       </main>
 
+      <div className="border-t border-slate-200 bg-white/80">
+        <div className="max-w-5xl mx-auto px-6 py-2.5 text-center text-xs text-slate-600">
+          Made by{' '}
+          <span className="font-semibold text-slate-800">
+            Aditya Chitragar, Basanagouda Patil, Amogh Pratapure, Sujal Nadagaon
+          </span>
+        </div>
+      </div>
+
       <footer className="border-t border-slate-200 bg-white">
         <div className="max-w-5xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-500">
           <span>Local Farmer Market Information System · India</span>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>Data saved locally in your browser · No account required</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-medium text-slate-700">Aditya Chitragar &amp; Basanagoda Patil</span>
-          </div>
+          <span>Data saved locally in your browser · No account required</span>
         </div>
       </footer>
     </div>

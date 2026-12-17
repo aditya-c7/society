@@ -206,10 +206,18 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
         <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {children}
         </main>
+        <div className="border-t border-slate-200 bg-white/80">
+          <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 text-center text-xs text-slate-600">
+            Made by{' '}
+            <span className="font-semibold text-slate-800">
+              Aditya Chitragar, Basanagouda Patil, Amogh Pratapure, Sujal Nadagaon
+            </span>
+          </div>
+        </div>
         <footer className="border-t border-slate-200 bg-white">
           <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-xs text-slate-500">
             <span>Local Farmer Market Information System · India</span>
-            <span className="font-medium text-slate-700">Aditya Chitragar &amp; Basanagoda Patil</span>
+            <span>Data saved locally in your browser · No account required</span>
           </div>
         </footer>
       </div>
