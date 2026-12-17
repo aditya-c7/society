@@ -102,6 +102,7 @@ export const INDIAN_CROP_DIRECTORY: CropDictionaryEntry[] = [
   { canonical: 'Coconut', category: 'Oilseeds & Cash Crops', localNames: ['Nariyal', 'Naral', 'Thengai', 'Kobbari', 'Tengu', 'Copra', 'Khopra'] },
   { canonical: 'Arecanut (Supari)', category: 'Oilseeds & Cash Crops', localNames: ['Supari', 'Adike', 'Pakku', 'Vakka', 'Betel Nut'] },
   { canonical: 'Cashew', category: 'Oilseeds & Cash Crops', localNames: ['Kaju', 'Kajoo', 'Jeedipappu', 'Mundhiri', 'Gerubeeja'] },
+  { canonical: 'Raw Jute', category: 'Oilseeds & Cash Crops', localNames: ['Jute', 'Pat', 'Paat', 'Sonali'] },
 
   // Vegetables
   { canonical: 'Onion', category: 'Vegetables & Spices', localNames: ['Pyaaz', 'Pyaz', 'Kanda', 'Dungri', 'Ullipaya', 'Vengayam', 'Eerulli', 'Savala', 'Piyaj'] },
@@ -250,8 +251,15 @@ export const OFFICIAL_MSP_DATA: MspRecord[] = [
   { id: 'barley', crop: 'Barley', aliases: ['barley', 'jau', 'jav'], season: 'Rabi', marketingSeason: 'RMS 2027-28', mspCurrent: 2286, mspPrevious: 2150, yoyIncrease: 136, unit: 'Quintal' },
   { id: 'gram-chana', crop: 'Gram (Chana)', aliases: ['gram', 'chana', 'channa', 'harbhara', 'chhole', 'chole', 'kadale', 'senagalu', 'kadalai', 'chickpea', 'bengal gram'], season: 'Rabi', marketingSeason: 'RMS 2027-28', mspCurrent: 5958, mspPrevious: 5875, yoyIncrease: 83, unit: 'Quintal' },
   { id: 'lentil-masur', crop: 'Lentil (Masur)', aliases: ['lentil', 'masur', 'masoor', 'mysore dal'], season: 'Rabi', marketingSeason: 'RMS 2027-28', mspCurrent: 7390, mspPrevious: 7000, yoyIncrease: 390, unit: 'Quintal' },
-  { id: 'mustard', crop: 'Rapeseed & Mustard', aliases: ['mustard', 'rapeseed', 'sarson', 'sarso', 'rai', 'raai', 'mohri', 'kadugu', 'aavalu', 'saasive', 'toria', 'rapeseed & mustard'], season: 'Rabi', marketingSeason: 'RMS 2027-28', mspCurrent: 6613, mspPrevious: 6200, yoyIncrease: 413, unit: 'Quintal' },
-  { id: 'safflower', crop: 'Safflower', aliases: ['safflower', 'kusum', 'kardi', 'karadai'], season: 'Rabi', marketingSeason: 'RMS 2027-28', mspCurrent: 7215, mspPrevious: 6540, yoyIncrease: 675, unit: 'Quintal' },
+  { id: 'mustard', crop: 'Rapeseed & Mustard', aliases: ['mustard', 'rapeseed', 'sarson', 'sarso', 'rai', 'raai', 'mohri', 'kadugu', 'aavalu', 'saasive', 'rapeseed & mustard'], season: 'Rabi', marketingSeason: 'Rabi', mspCurrent: 6613, mspPrevious: 6200, yoyIncrease: 413, unit: 'Quintal' },
+  { id: 'toria', crop: 'Toria', aliases: ['toria', 'toriya', 'lahi', 'maghi sarson'], season: 'Rabi', marketingSeason: 'Rabi', mspCurrent: 6613, mspPrevious: 6200, yoyIncrease: 413, unit: 'Quintal' },
+  { id: 'safflower', crop: 'Safflower', aliases: ['safflower', 'kusum', 'kardi', 'karadai'], season: 'Rabi', marketingSeason: 'Rabi', mspCurrent: 7215, mspPrevious: 6540, yoyIncrease: 675, unit: 'Quintal' },
+
+  // Annual / Commercial Mandated Crops (MSP & Sugarcane FRP)
+  { id: 'sugarcane-frp', crop: 'Sugarcane (FRP)', aliases: ['sugarcane', 'ganna', 'oos', 'us', 'sherdi', 'karumbu', 'cheruku', 'kabbu', 'kamad', 'sugarcane frp'], season: 'Annual', marketingSeason: 'Annual', priceType: 'FRP', mspCurrent: 365, mspPrevious: 355, yoyIncrease: 10, unit: 'Quintal' },
+  { id: 'raw-jute', crop: 'Raw Jute (TD-3)', aliases: ['jute', 'raw jute', 'pat', 'paat', 'sonali', 'td-3'], season: 'Annual', marketingSeason: 'Annual', mspCurrent: 5925, mspPrevious: 5650, yoyIncrease: 275, unit: 'Quintal' },
+  { id: 'copra-milling', crop: 'Copra (Milling)', aliases: ['copra', 'milling copra', 'khopra', 'dry coconut', 'nariyal', 'kobbari'], season: 'Annual', marketingSeason: 'Annual', mspCurrent: 12428, mspPrevious: 12027, yoyIncrease: 401, unit: 'Quintal' },
+  { id: 'copra-ball', crop: 'Copra (Ball / Edible)', aliases: ['ball copra', 'edible copra', 'gola copra'], season: 'Annual', marketingSeason: 'Annual', mspCurrent: 12917, mspPrevious: 12500, yoyIncrease: 417, unit: 'Quintal' },
 ];
 
 export function findMspForCrop(cropName: string): MspRecord | null {

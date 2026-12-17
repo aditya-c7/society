@@ -43,7 +43,7 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({
   if (availableRanges.length === 0) {
     if (!trendUnavailableReason) return null;
     return (
-      <section className="bg-white border border-slate-200 rounded-lg p-5 sm:p-6">
+      <section className="bg-white border border-slate-200 rounded-lg p-4 sm:p-6">
         <h2 className="font-display text-base font-semibold text-slate-900">
           Market Price Trend
         </h2>
@@ -62,11 +62,12 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({
 
   if (data.length < 2) return null;
 
-  const width = 800;
-  const height = 240;
-  const paddingLeft = 68;
-  const paddingRight = 24;
-  const paddingTop = 24;
+  // Slightly narrower logical SVG coordinate space keeps axis labels larger and legible on phones
+  const width = 600;
+  const height = 220;
+  const paddingLeft = 64;
+  const paddingRight = 18;
+  const paddingTop = 26;
   const paddingBottom = 34;
   const graphWidth = width - paddingLeft - paddingRight;
   const graphHeight = height - paddingTop - paddingBottom;
@@ -145,8 +146,8 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({
   const sourceSummary = sources && sources.length > 0 ? sources.join(', ') : null;
 
   return (
-    <section className="bg-white border border-slate-200 rounded-lg p-5 sm:p-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+    <section className="bg-white border border-slate-200 rounded-lg p-4 sm:p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-5">
         <div>
           <h2 className="font-display text-base font-semibold text-slate-900">
             Market Price Trend
@@ -157,15 +158,15 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({
             {deltaPct.toFixed(1)}%) over selected window · Per {unit}
           </p>
           {(groundedWithWebSearch || sourceSummary) && (
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
               {sourceSummary
-                ? `Grounded via live web search · Sources: ${sourceSummary}`
-                : 'Grounded via live web search · Touch or hover graph to inspect dates'}
+                ? `Sources: ${sourceSummary}`
+                : 'Touch or hover graph to inspect dates'}
             </p>
           )}
         </div>
 
-        <div className="inline-flex items-center p-1 bg-slate-100 rounded-md self-start sm:self-auto">
+        <div className="grid grid-cols-3 sm:inline-flex items-center p-1 bg-slate-100 rounded-md w-full sm:w-auto shrink-0">
           {availableRanges.map((r) => (
             <button
               key={r}
@@ -174,7 +175,7 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({
                 setRange(r);
                 setHoverData(null);
               }}
-              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
+              className={`px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap text-center cursor-pointer ${
                 effectiveRange === r
                   ? 'bg-white text-slate-900 shadow-xs font-semibold'
                   : 'text-slate-600 hover:text-slate-900'
@@ -184,6 +185,35 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Crisp HTML readout row so mobile users always read exact values without squinting */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-3 py-2 mb-3 bg-slate-50 border border-slate-100 rounded-md text-xs">
+        {hoverData ? (
+          <div className="flex items-center gap-2 font-mono tabular-nums">
+            <span className="text-slate-500">{hoverData.date}:</span>
+            <span className="font-semibold text-slate-900">
+              {formatINR(Math.round(hoverData.price))}/{unit}
+            </span>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono tabular-nums text-slate-600">
+            <span>
+              {data[0].date}: <strong className="text-slate-900">{formatINR(Math.round(startPrice))}</strong>
+            </span>
+            <span aria-hidden="true">→</span>
+            <span>
+              {data[data.length - 1].date}:{' '}
+              <strong className="text-slate-900">{formatINR(Math.round(endPrice))}</strong>
+            </span>
+          </div>
+        )}
+
+        {mspPerUnit && (
+          <span className="font-mono tabular-nums text-slate-700 font-medium">
+            {mspLabel || `MSP: ${formatINR(Math.round(mspPerUnit))}/${unit}`}
+          </span>
+        )}
       </div>
 
       <div
@@ -214,11 +244,11 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({
                   strokeWidth="1"
                 />
                 <text
-                  x={paddingLeft - 10}
+                  x={paddingLeft - 8}
                   y={y}
                   textAnchor="end"
                   dominantBaseline="middle"
-                  fontSize="11"
+                  fontSize="12"
                   fill="#64748B"
                   fontFamily="IBM Plex Mono, monospace"
                 >
@@ -243,7 +273,7 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({
               />
               <text
                 x={width - paddingRight}
-                y={mspY - 7}
+                y={Math.max(14, mspY - 6)}
                 textAnchor="end"
                 fontSize="11"
                 fill="#0F172A"
@@ -263,7 +293,7 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({
             d={linePath}
             fill="none"
             stroke={lineColor}
-            strokeWidth="2.25"
+            strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -314,7 +344,7 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({
             x={paddingLeft}
             y={height - 10}
             textAnchor="start"
-            fontSize="11"
+            fontSize="12"
             fill="#64748B"
             fontFamily="IBM Plex Mono, monospace"
           >
@@ -324,7 +354,7 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({
             x={paddingLeft + graphWidth / 2}
             y={height - 10}
             textAnchor="middle"
-            fontSize="11"
+            fontSize="12"
             fill="#64748B"
             fontFamily="IBM Plex Mono, monospace"
           >
@@ -334,7 +364,7 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({
             x={width - paddingRight}
             y={height - 10}
             textAnchor="end"
-            fontSize="11"
+            fontSize="12"
             fill="#64748B"
             fontFamily="IBM Plex Mono, monospace"
           >
@@ -342,14 +372,14 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({
           </text>
         </svg>
 
-        {/* Tooltip */}
+        {/* Desktop Floating Tooltip (clamped safely inside viewport) */}
         {hoverData && (
           <div
-            className="absolute bg-slate-900 text-white px-3 py-2 rounded-md shadow-md pointer-events-none z-20 whitespace-nowrap"
+            className="hidden sm:block absolute bg-slate-900 text-white px-3 py-2 rounded-md shadow-md pointer-events-none z-20 whitespace-nowrap"
             style={{
               left: `${Math.min(82, Math.max(18, (hoverData.x / width) * 100))}%`,
-              top: `${Math.max(8, (hoverData.y / height) * 100)}%`,
-              transform: 'translate(-50%, -120%)',
+              top: `${Math.max(24, (hoverData.y / height) * 100)}%`,
+              transform: 'translate(-50%, -115%)',
             }}
           >
             <div className="text-[11px] text-slate-300 font-mono">{hoverData.date}</div>

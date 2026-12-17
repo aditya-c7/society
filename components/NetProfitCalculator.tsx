@@ -60,13 +60,13 @@ export const NetProfitCalculator: React.FC<NetProfitCalculatorProps> = ({
   };
 
   return (
-    <section className="bg-white border border-slate-200 rounded-lg p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <section className="bg-white border border-slate-200 rounded-lg p-4 sm:p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 mb-4 sm:mb-5">
         <div>
           <h2 className="font-display text-base font-semibold text-slate-900">
             Interactive Net Profit Calculator
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
             {selectedMandiLabel
               ? `Using rate from ${selectedMandiLabel} · Adjust any number below for live math`
               : `Adjust quantity, rate, freight, or market fees for ${cropName}`}
@@ -76,65 +76,81 @@ export const NetProfitCalculator: React.FC<NetProfitCalculatorProps> = ({
         <button
           type="button"
           onClick={handleReset}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap cursor-pointer"
+          className="inline-flex items-center gap-1.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap self-start sm:self-auto cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Reset to estimate
         </button>
       </div>
 
-      {/* Editable Inputs */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pb-5 border-b border-slate-200">
+      {/* Editable Inputs: 2 cols on mobile, 3 on tablet, 5 on desktop */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pb-5 border-b border-slate-200">
         <div>
-          <label className="block text-xs font-medium text-slate-600 mb-1">
+          <label
+            htmlFor="calc-qty"
+            className="block text-xs font-medium text-slate-600 mb-1.5 truncate"
+          >
             Quantity ({unit})
           </label>
           <input
+            id="calc-qty"
             type="number"
             inputMode="decimal"
             min="0"
             step="any"
             value={quantity}
             onChange={(e) => setQuantity(e.target.value)}
-            className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md font-mono text-base sm:text-sm tabular-nums text-slate-900 focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15"
+            className="w-full h-11 sm:h-10 px-3 bg-white border border-slate-300 rounded-md font-mono text-base sm:text-sm tabular-nums text-slate-900 focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-600 mb-1">
+          <label
+            htmlFor="calc-rate"
+            className="block text-xs font-medium text-slate-600 mb-1.5 truncate"
+          >
             Rate (₹/{unit})
           </label>
           <input
+            id="calc-rate"
             type="number"
             inputMode="decimal"
             min="0"
             step="any"
             value={rate}
             onChange={(e) => setRate(e.target.value)}
-            className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md font-mono text-base sm:text-sm tabular-nums text-slate-900 focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15"
+            className="w-full h-11 sm:h-10 px-3 bg-white border border-slate-300 rounded-md font-mono text-base sm:text-sm tabular-nums text-slate-900 focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-600 mb-1">
+          <label
+            htmlFor="calc-transport"
+            className="block text-xs font-medium text-slate-600 mb-1.5 truncate"
+          >
             Transport (₹)
           </label>
           <input
+            id="calc-transport"
             type="number"
             inputMode="decimal"
             min="0"
             step="any"
             value={transport}
             onChange={(e) => setTransport(e.target.value)}
-            className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md font-mono text-base sm:text-sm tabular-nums text-slate-900 focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15"
+            className="w-full h-11 sm:h-10 px-3 bg-white border border-slate-300 rounded-md font-mono text-base sm:text-sm tabular-nums text-slate-900 focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-600 mb-1">
+          <label
+            htmlFor="calc-fees"
+            className="block text-xs font-medium text-slate-600 mb-1.5 truncate"
+          >
             Market Fees (%)
           </label>
           <input
+            id="calc-fees"
             type="number"
             inputMode="decimal"
             min="0"
@@ -142,55 +158,59 @@ export const NetProfitCalculator: React.FC<NetProfitCalculatorProps> = ({
             step="any"
             value={feePercent}
             onChange={(e) => setFeePercent(e.target.value)}
-            className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md font-mono text-base sm:text-sm tabular-nums text-slate-900 focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15"
+            className="w-full h-11 sm:h-10 px-3 bg-white border border-slate-300 rounded-md font-mono text-base sm:text-sm tabular-nums text-slate-900 focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15"
           />
         </div>
 
         <div className="col-span-2 sm:col-span-1">
-          <label className="block text-xs font-medium text-slate-600 mb-1">
+          <label
+            htmlFor="calc-hammali"
+            className="block text-xs font-medium text-slate-600 mb-1.5 truncate"
+          >
             Hammali / Labour (₹)
           </label>
           <input
+            id="calc-hammali"
             type="number"
             inputMode="decimal"
             min="0"
             step="any"
             value={hammali}
             onChange={(e) => setHammali(e.target.value)}
-            className="w-full h-10 px-3 bg-white border border-slate-300 rounded-md font-mono text-base sm:text-sm tabular-nums text-slate-900 focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15"
+            className="w-full h-11 sm:h-10 px-3 bg-white border border-slate-300 rounded-md font-mono text-base sm:text-sm tabular-nums text-slate-900 focus:outline-none focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15"
           />
         </div>
       </div>
 
       {/* Live Breakdown */}
-      <div className="pt-5 grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
+      <div className="pt-4 sm:pt-5 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 items-end">
         <dl className="space-y-2.5 text-sm">
-          <div className="flex items-center justify-between">
-            <dt className="text-slate-600">
-              Gross Sale Value ({numQty} {unit} × {formatINR(numRate)})
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-slate-600 min-w-0">
+              Gross Value ({numQty} {unit} × {formatINR(numRate)})
             </dt>
-            <dd className="font-mono font-medium tabular-nums text-slate-900">
+            <dd className="font-mono font-medium tabular-nums text-slate-900 shrink-0">
               {formatINR(grossRevenue)}
             </dd>
           </div>
-          <div className="flex items-center justify-between">
-            <dt className="text-slate-600">Transport & Freight</dt>
-            <dd className="font-mono tabular-nums text-[#B91C1C]">
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-slate-600 min-w-0">Transport &amp; Freight</dt>
+            <dd className="font-mono tabular-nums text-[#B91C1C] shrink-0">
               − {formatINR(numTransport)}
             </dd>
           </div>
-          <div className="flex items-center justify-between">
-            <dt className="text-slate-600">
-              APMC Cess & Commission ({numFeePct}%)
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="text-slate-600 min-w-0">
+              APMC Cess &amp; Commission ({numFeePct}%)
             </dt>
-            <dd className="font-mono tabular-nums text-[#B91C1C]">
+            <dd className="font-mono tabular-nums text-[#B91C1C] shrink-0">
               − {formatINR(Math.round(mandiFees))}
             </dd>
           </div>
           {numHammali > 0 && (
-            <div className="flex items-center justify-between">
-              <dt className="text-slate-600">Hammali / Weighing</dt>
-              <dd className="font-mono tabular-nums text-[#B91C1C]">
+            <div className="flex items-baseline justify-between gap-3">
+              <dt className="text-slate-600 min-w-0">Hammali / Weighing</dt>
+              <dd className="font-mono tabular-nums text-[#B91C1C] shrink-0">
                 − {formatINR(numHammali)}
               </dd>
             </div>
@@ -208,7 +228,7 @@ export const NetProfitCalculator: React.FC<NetProfitCalculatorProps> = ({
           >
             {formatINR(Math.round(netIncome))}
           </p>
-          <p className="text-xs text-slate-500 font-mono tabular-nums mt-1.5">
+          <p className="text-xs text-slate-500 font-mono tabular-nums mt-1.5 leading-relaxed">
             Effective net: {formatINR(Math.round(effectivePerUnit))}/{unit} · Costs take{' '}
             {deductionShare.toFixed(1)}% of gross
           </p>
@@ -216,7 +236,7 @@ export const NetProfitCalculator: React.FC<NetProfitCalculatorProps> = ({
       </div>
 
       {summaryNote && (
-        <p className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-600">
+        <p className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-600 leading-relaxed">
           {summaryNote}
         </p>
       )}

@@ -121,7 +121,7 @@ export interface InterStateMarketResponse {
   exportTip?: string;
 }
 
-export type CropSeason = 'Kharif' | 'Rabi';
+export type CropSeason = 'Kharif' | 'Rabi' | 'Annual';
 
 export interface MspRecord {
   id: string;
@@ -129,6 +129,7 @@ export interface MspRecord {
   aliases: string[];
   season: CropSeason;
   marketingSeason: string;
+  priceType?: 'MSP' | 'FRP';
   mspCurrent: number;
   mspPrevious: number;
   yoyIncrease: number;

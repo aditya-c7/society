@@ -39,26 +39,26 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-semibold text-slate-900">Location (India)</span>
         {state && (
           <button
             type="button"
             onClick={() => onSaveHomeLocation({ state, district })}
-            className={`inline-flex items-center gap-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 py-1 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
               isSavedHome
                 ? 'text-[#15803D]'
-                : 'text-slate-500 hover:text-slate-900'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             {isSavedHome ? (
               <>
-                <Check className="w-3.5 h-3.5" />
+                <Check className="w-3.5 h-3.5 shrink-0" />
                 Saved as Home District
               </>
             ) : (
               <>
-                <MapPin className="w-3.5 h-3.5" />
+                <MapPin className="w-3.5 h-3.5 shrink-0" />
                 Save as Home District
               </>
             )}
@@ -66,7 +66,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
         <div>
           <label
             htmlFor="india-state-select"
