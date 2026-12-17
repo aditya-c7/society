@@ -24,7 +24,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h2 className="font-display text-2xl font-semibold text-slate-900">
-            Recent Mandi Searches
+            Recent Market Searches
           </h2>
           <p className="text-sm text-slate-600 mt-1">
             Your last 15 Indian APMC price lookups saved locally in this browser for instant offline review or fresh updates.
@@ -82,7 +82,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-md transition-colors cursor-pointer"
           >
             <Search className="w-4 h-4" />
-            Check Live Mandi Prices
+            Check Live Market Prices
           </button>
         </div>
       ) : (
@@ -91,7 +91,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
-                  <th className="py-3 px-5">Crop & Mandi Location</th>
+                  <th className="py-3 px-5">Crop & Market Location</th>
                   <th className="py-3 px-4 text-right">Modal Rate</th>
                   <th className="py-3 px-4">Trend</th>
                   <th className="py-3 px-4">Checked</th>

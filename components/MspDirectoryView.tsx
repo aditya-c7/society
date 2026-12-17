@@ -36,7 +36,7 @@ export const MspDirectoryView: React.FC<MspDirectoryViewProps> = ({
           Official Government of India MSP Rates
         </h2>
         <p className="text-sm text-slate-600 mt-1">
-          CACP / CCEA approved Minimum Support Prices in ₹ per Quintal for Kharif (KMS 2026-27) and Rabi (RMS 2027-28). Click any crop to check live APMC mandi prices.
+          CACP / CCEA approved Minimum Support Prices in ₹ per Quintal for Kharif (KMS 2026-27) and Rabi (RMS 2027-28). Click any crop to check live APMC market prices.
         </p>
       </div>
 
@@ -85,14 +85,14 @@ export const MspDirectoryView: React.FC<MspDirectoryViewProps> = ({
               No MSP-covered crop matches "{query}"
             </p>
             <p className="text-xs text-slate-500 mb-4">
-              Vegetables such as Onion (Pyaaz), Potato (Aloo), and Tomato (Tamatar) are not covered under CACP MSP, but you can still search their live mandi prices directly.
+              Vegetables such as Onion (Pyaaz), Potato (Aloo), and Tomato (Tamatar) are not covered under CACP MSP, but you can still search their live market prices directly.
             </p>
             <button
               type="button"
               onClick={() => onCheckMandiForCrop(query.trim())}
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-md transition-colors cursor-pointer"
             >
-              Search Live Mandi for "{query.trim()}"
+              Search Live Market for "{query.trim()}"
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -136,7 +136,7 @@ export const MspDirectoryView: React.FC<MspDirectoryViewProps> = ({
                         onClick={() => onCheckMandiForCrop(item.crop)}
                         className="inline-flex items-center gap-1 text-xs font-semibold text-[#15803D] hover:text-[#166534] underline underline-offset-2 cursor-pointer"
                       >
-                        Check Mandi
+                        Check Market
                         <ArrowRight className="w-3 h-3" />
                       </button>
                     </td>

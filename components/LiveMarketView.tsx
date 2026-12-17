@@ -147,7 +147,7 @@ export const LiveMarketView: React.FC<LiveMarketViewProps> = ({
 
   if (loading) {
     return (
-      <div className="space-y-6" aria-busy="true" aria-label="Fetching live mandi prices">
+      <div className="space-y-6" aria-busy="true" aria-label="Fetching live market prices">
         <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-4 animate-pulse">
           <div className="h-4 w-48 bg-slate-200 rounded" />
           <div className="h-9 w-72 bg-slate-200 rounded" />
@@ -176,10 +176,10 @@ export const LiveMarketView: React.FC<LiveMarketViewProps> = ({
       <div className="space-y-6">
         <div>
           <h2 className="font-display text-2xl font-semibold text-slate-900">
-            Check Live Indian APMC Mandi Prices
+            Check Live Indian APMC Market Prices
           </h2>
           <p className="text-sm text-slate-600 mt-1">
-            Select your state, district, and crop (in English or local Indian names like Pyaaz, Gehu, Kapas) to compare live mandi rates, official 2026-27 MSP, and net take-home profit.
+            Select your state, district, and crop (in English or local Indian names like Pyaaz, Gehu, Kapas) to compare live market rates, official 2026-27 MSP, and net take-home profit.
           </p>
         </div>
 
@@ -408,7 +408,7 @@ export const LiveMarketView: React.FC<LiveMarketViewProps> = ({
                   htmlFor="distance-input"
                   className="block text-xs font-medium text-slate-600 mb-1.5"
                 >
-                  Distance to Mandi (km)
+                  Distance to Market (km)
                 </label>
                 <input
                   id="distance-input"
@@ -442,14 +442,14 @@ export const LiveMarketView: React.FC<LiveMarketViewProps> = ({
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
             <p className="text-xs text-slate-500">
-              Searches live APMC mandi prices and compares with official 2026-27 CACP MSP.
+              Searches live APMC market prices and compares with official 2026-27 CACP MSP.
             </p>
             <button
               type="submit"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-md transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D] focus-visible:ring-offset-2"
             >
               <Search className="w-4 h-4" />
-              Check Live Mandi Price
+              Check Live Market Price
             </button>
           </div>
         </form>
@@ -672,10 +672,10 @@ export const LiveMarketView: React.FC<LiveMarketViewProps> = ({
         <div className="px-5 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-base font-semibold text-slate-900">
-              Nearby APMC Mandi Comparison
+              Nearby APMC Market Comparison
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Compare local rates and distance. Click any mandi to load its rate into the profit calculator below.
+              Compare local rates and distance. Click any market to load its rate into the profit calculator below.
             </p>
           </div>
         </div>
@@ -684,7 +684,7 @@ export const LiveMarketView: React.FC<LiveMarketViewProps> = ({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
-                <th className="py-3 px-5 sm:px-6">APMC / Mandi</th>
+                <th className="py-3 px-5 sm:px-6">APMC / Market</th>
                 <th className="py-3 px-4">Assessment</th>
                 <th className="py-3 px-4 text-right">Distance</th>
                 <th className="py-3 px-4 text-right">Rate (₹)</th>
@@ -812,10 +812,10 @@ export const LiveMarketView: React.FC<LiveMarketViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-base font-semibold text-slate-900">
-              Inter-State Wholesale & Terminal Mandis
+              Inter-State Wholesale & Terminal Markets
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Compare your district APMC against major terminal mandis in other Indian states.
+              Compare your district APMC against major terminal markets in other Indian states.
             </p>
           </div>
 

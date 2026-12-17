@@ -27,7 +27,7 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
           Saved Crops Watchlist
         </h2>
         <p className="text-sm text-slate-600 mt-1">
-          Track your regular crops and mandis locally in this browser. Set a target selling price (₹/Quintal) to see at a glance when rates meet your goal.
+          Track your regular crops and markets locally in this browser. Set a target selling price (₹/Quintal) to see at a glance when rates meet your goal.
         </p>
       </div>
 
@@ -37,7 +37,7 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
             No crops saved yet
           </h3>
           <p className="text-sm text-slate-600 max-w-md mx-auto mb-6">
-            Search any crop and district under Live Mandi Prices, then click “Save to Watchlist” to pin it here for one-click daily rate refreshes.
+            Search any crop and district under Live Market Prices, then click “Save to Watchlist” to pin it here for one-click daily rate refreshes.
           </p>
           <button
             type="button"
@@ -45,7 +45,7 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
             className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-md transition-colors cursor-pointer"
           >
             <Search className="w-4 h-4" />
-            Run Your First Mandi Check
+            Run Your First Market Check
           </button>
         </div>
       ) : (

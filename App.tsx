@@ -132,7 +132,7 @@ const App: React.FC = () => {
       setError(
         e instanceof Error
           ? e.message
-          : 'Failed to fetch live Indian mandi prices. Please try again.',
+          : 'Failed to fetch live Indian market prices. Please try again.',
       );
     } finally {
       setLoading(false);

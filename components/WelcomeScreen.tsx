@@ -30,7 +30,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
               onClick={() => onEnterWorkspace('LIVE_MARKET')}
               className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Mandi Rates
+              Market Rates
             </button>
             <button
               type="button"
@@ -68,7 +68,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
               Local Farmer Market Information System
             </h1>
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed mb-8 max-w-xl">
-              Check live APMC mandi prices across India, compare rates against official 2026-27 Government MSP, and calculate real take-home income after transport and mandi fees.
+              Check live APMC market prices across India, compare rates against official 2026-27 Government MSP, and calculate real take-home income after transport and market fees.
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
@@ -128,7 +128,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                 01. Live APMC Rates & Trends
               </h2>
               <p className="text-sm text-slate-600 leading-relaxed">
-                Search current modal, minimum, and maximum rates across nearby district mandis with 30-day to 3-month movement charts.
+                Search current modal, minimum, and maximum rates across nearby district markets with 30-day to 3-month movement charts.
               </p>
             </div>
 
@@ -146,7 +146,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                 03. Take-Home Profit & Inter-State
               </h2>
               <p className="text-sm text-slate-600 leading-relaxed">
-                Adjust quantity, freight, and mandi commission live to see exact net earnings and evaluate major out-of-state terminal markets.
+                Adjust quantity, freight, and market commission live to see exact net earnings and evaluate major out-of-state terminal markets.
               </p>
             </div>
           </div>

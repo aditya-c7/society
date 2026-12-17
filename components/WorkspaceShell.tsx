@@ -22,7 +22,7 @@ interface WorkspaceShellProps {
 }
 
 const TAB_META: Record<WorkspaceTab, { label: string; shortLabel: string }> = {
-  LIVE_MARKET: { label: 'Live Mandi Prices', shortLabel: 'Mandi Rates' },
+  LIVE_MARKET: { label: 'Live Market Prices', shortLabel: 'Market Rates' },
   MSP_DIRECTORY: { label: 'MSP Directory (2026-27)', shortLabel: 'MSP Rates' },
   WATCHLIST: { label: 'Saved Watchlist', shortLabel: 'Watchlist' },
   HISTORY: { label: 'Recent Searches', shortLabel: 'History' },
@@ -47,8 +47,8 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   }> = [
     {
       id: 'LIVE_MARKET',
-      label: 'Live Mandi Prices',
-      shortLabel: 'Mandi',
+      label: 'Live Market Prices',
+      shortLabel: 'Market',
       icon: <TrendingUp className="w-4 h-4 shrink-0" />,
     },
     {
@@ -156,7 +156,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
               </button>
               <span className="lg:hidden text-slate-300" aria-hidden="true">/</span>
               <span className="hidden lg:inline text-slate-500 whitespace-nowrap shrink-0">
-                India Mandi Desk
+                India Market Desk
               </span>
               <span className="hidden lg:inline text-slate-300" aria-hidden="true">/</span>
               <h1 className="font-display font-semibold text-slate-900 truncate">

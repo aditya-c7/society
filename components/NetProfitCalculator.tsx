@@ -69,7 +69,7 @@ export const NetProfitCalculator: React.FC<NetProfitCalculatorProps> = ({
           <p className="text-xs text-slate-500 mt-0.5">
             {selectedMandiLabel
               ? `Using rate from ${selectedMandiLabel} · Adjust any number below for live math`
-              : `Adjust quantity, rate, freight, or mandi fees for ${cropName}`}
+              : `Adjust quantity, rate, freight, or market fees for ${cropName}`}
           </p>
         </div>
 
@@ -132,7 +132,7 @@ export const NetProfitCalculator: React.FC<NetProfitCalculatorProps> = ({
 
         <div>
           <label className="block text-xs font-medium text-slate-600 mb-1">
-            Mandi Fees (%)
+            Market Fees (%)
           </label>
           <input
             type="number"

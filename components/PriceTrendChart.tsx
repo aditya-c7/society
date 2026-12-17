@@ -45,7 +45,7 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({
     return (
       <section className="bg-white border border-slate-200 rounded-lg p-5 sm:p-6">
         <h2 className="font-display text-base font-semibold text-slate-900">
-          Mandi Price Trend
+          Market Price Trend
         </h2>
         <p className="mt-2 text-sm text-slate-600 leading-relaxed">
           {trendUnavailableReason}
@@ -149,7 +149,7 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
         <div>
           <h2 className="font-display text-base font-semibold text-slate-900">
-            Mandi Price Trend
+            Market Price Trend
           </h2>
           <p className="text-xs text-slate-500 mt-0.5 font-mono tabular-nums">
             {isRising ? '+' : ''}
@@ -198,7 +198,7 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({
           onTouchMove={handleTouchPoint}
           onTouchEnd={() => setHoverData(null)}
           role="img"
-          aria-label="Historical mandi price trend chart"
+          aria-label="Historical market price trend chart"
         >
           {/* Horizontal grid lines & Y axis */}
           {yTicks.map((val, i) => {

@@ -81,7 +81,7 @@ const INDIA_SEASONAL_CROPS: SeasonalCropRule[] = [
     peakMonths: [3, 4, 5, 6, 7],
     limitedMonths: [2, 8],
     peakLabel: 'March - July',
-    offSeasonNote: 'Fresh Indian mangoes arrive in APMC mandis primarily from March to July. Outside this window, regular mandi auctions do not run and only stray off-season or imported lots appear.',
+    offSeasonNote: 'Fresh Indian mangoes arrive in APMC markets primarily from March to July. Outside this window, regular market auctions do not run and only stray off-season or imported lots appear.',
     limitedNote: 'Early/late-season arrivals only. Supplies are sparse and prices vary widely by variety and region.',
   },
   {
@@ -90,7 +90,7 @@ const INDIA_SEASONAL_CROPS: SeasonalCropRule[] = [
     peakMonths: [5, 6],
     limitedMonths: [7],
     peakLabel: 'May - June',
-    offSeasonNote: 'Indian litchi is a short summer crop traded in APMC mandis almost exclusively during May and June.',
+    offSeasonNote: 'Indian litchi is a short summer crop traded in APMC markets almost exclusively during May and June.',
     limitedNote: 'Tail-end litchi arrivals only; regular wholesale supply ends by early July.',
   },
   {
@@ -99,7 +99,7 @@ const INDIA_SEASONAL_CROPS: SeasonalCropRule[] = [
     peakMonths: [3, 4, 5, 6],
     limitedMonths: [2, 7],
     peakLabel: 'March - June',
-    offSeasonNote: 'Watermelon is primarily a summer APMC crop in India (March - June). Winter mandi arrivals are minimal or absent in most districts.',
+    offSeasonNote: 'Watermelon is primarily a summer APMC crop in India (March - June). Winter market arrivals are minimal or absent in most districts.',
     limitedNote: 'Shoulder-season watermelon arrivals; volumes are limited outside summer months.',
   },
   {
@@ -117,7 +117,7 @@ const INDIA_SEASONAL_CROPS: SeasonalCropRule[] = [
     peakMonths: [1, 2, 3, 4],
     limitedMonths: [12, 5],
     peakLabel: 'January - April',
-    offSeasonNote: 'Fresh Indian table grapes (Nashik, Sangli, Vijayapura) are harvested and traded in mandis from January to April. Monsoon/autumn months are off-season.',
+    offSeasonNote: 'Fresh Indian table grapes (Nashik, Sangli, Vijayapura) are harvested and traded in markets from January to April. Monsoon/autumn months are off-season.',
     limitedNote: 'Early harvest or late cold-storage grape lots only.',
   },
   {
@@ -127,7 +127,7 @@ const INDIA_SEASONAL_CROPS: SeasonalCropRule[] = [
     limitedMonths: [11, 5],
     peakLabel: 'December - April',
     offSeasonNote: 'Indian strawberries (Mahabaleshwar, Panchgani, Himachal) are harvested in winter and spring (December - April) and are off-season during summer and monsoon.',
-    limitedNote: 'Early or end-of-season strawberry lots with thin mandi volume.',
+    limitedNote: 'Early or end-of-season strawberry lots with thin market volume.',
   },
   {
     canonical: 'Custard Apple',
@@ -135,7 +135,7 @@ const INDIA_SEASONAL_CROPS: SeasonalCropRule[] = [
     peakMonths: [9, 10, 11, 12],
     limitedMonths: [8, 1],
     peakLabel: 'September - December',
-    offSeasonNote: 'Custard apple (Sitaphal) arrives in Indian mandis from September to December and is off-season during late winter, summer, and early monsoon.',
+    offSeasonNote: 'Custard apple (Sitaphal) arrives in Indian markets from September to December and is off-season during late winter, summer, and early monsoon.',
     limitedNote: 'Early or late-season custard apple arrivals only.',
   },
   {
@@ -151,7 +151,7 @@ const INDIA_SEASONAL_CROPS: SeasonalCropRule[] = [
     peakMonths: [3, 4, 5, 6, 7],
     limitedMonths: [2, 8],
     peakLabel: 'March - July',
-    offSeasonNote: 'Fresh jackfruit arrives in Indian mandis mainly from March to July; winter months are off-season in most states.',
+    offSeasonNote: 'Fresh jackfruit arrives in Indian markets mainly from March to July; winter months are off-season in most states.',
     limitedNote: 'Early tender jackfruit or tail-end ripe arrivals only.',
   },
   {
@@ -170,7 +170,7 @@ const INDIA_SEASONAL_CROPS: SeasonalCropRule[] = [
     limitedMonths: [12, 1, 2, 3, 4, 5, 6, 7],
     peakLabel: 'August - November (Fresh)',
     offSeasonNote: 'Fresh Indian apples arrive from August to November; during other months markets trade CA/cold-storage Indian apples and imports.',
-    limitedNote: 'Outside the August-November harvest, Indian mandis primarily trade CA/cold-storage apples (Himachal/Kashmir) and imported lots.',
+    limitedNote: 'Outside the August-November harvest, Indian markets primarily trade CA/cold-storage apples (Himachal/Kashmir) and imported lots.',
   },
   {
     canonical: 'Green Peas',
@@ -179,7 +179,7 @@ const INDIA_SEASONAL_CROPS: SeasonalCropRule[] = [
     limitedMonths: [4, 5, 6, 7, 8, 9, 10],
     peakLabel: 'November - March (Fresh Plains)',
     offSeasonNote: 'Fresh plains green peas arrive in winter (November - March); during warmer months supply is limited to hill/Himachal or frozen peas.',
-    limitedNote: 'Off-peak for plains crop. Mandi supply is mostly hill-grown (Himachal/Uttarakhand) or cold-stored at higher rates.',
+    limitedNote: 'Off-peak for plains crop. Market supply is mostly hill-grown (Himachal/Uttarakhand) or cold-stored at higher rates.',
   },
   {
     canonical: 'Plum / Peach / Cherry',
@@ -1491,7 +1491,7 @@ function normalizeAndVerifyMarketPrice(
         note:
           typeof rawAvail.note === 'string' && rawAvail.note.trim()
             ? rawAvail.note.trim()
-            : 'Actively traded in Indian APMC mandis.',
+            : 'Actively traded in Indian APMC markets.',
       };
 
   // 2. Verify numeric rate consistency (min <= average <= max) and parse strings if numeric fields omitted
@@ -1526,7 +1526,7 @@ function normalizeAndVerifyMarketPrice(
   let trendUnavailableReason: string | undefined;
 
   if (isOffSeason) {
-    trendUnavailableReason = `${cropTitle} is off-season in India during ${defaults.dateCtx.monthName} (typical APMC arrival season: ${finalAvailability.peakMonths}). Historical mandi trend graphs are hidden during off-season months so no fake arrival trend is shown.`;
+    trendUnavailableReason = `${cropTitle} is off-season in India during ${defaults.dateCtx.monthName} (typical APMC arrival season: ${finalAvailability.peakMonths}). Historical market trend graphs are hidden during off-season months so no fake arrival trend is shown.`;
   } else {
     trend30 = sanitizeTrendSeries(rawTrends['30_DAYS'], defaults.dateCtx.now, avgNum, 45);
     trend60 = sanitizeTrendSeries(rawTrends['2_MONTHS'], defaults.dateCtx.now, avgNum, 75);

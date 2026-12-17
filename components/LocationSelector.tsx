@@ -94,7 +94,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
             htmlFor="india-district-select"
             className="block text-xs font-medium text-slate-600 mb-1.5"
           >
-            District / Mandi Region
+            District / Market Region
           </label>
           <select
             id="india-district-select"
@@ -108,7 +108,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
             }`}
           >
             <option value="">
-              {!state ? 'Select state first' : 'All / Major District Mandis'}
+              {!state ? 'Select state first' : 'All / Major District Markets'}
             </option>
             {districts.map((dist) => (
               <option key={dist} value={dist}>
